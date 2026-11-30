@@ -1,1 +1,315 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>HodMilitia</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{margin:0;background:#111827;color:#fff;font-family:sans-serif;padding:8px;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+input{-webkit-user-select:text;user-select:text}
+.stats{display:flex;gap:8px;margin-bottom:8px}
+.stat{flex:1;background:#1f2937;border-radius:10px;padding:6px;text-align:center;font-size:12px;color:#9ca3af}
+.stat b{display:block;font-size:20px;margin-top:2px;color:#4ade80}
+.demo{text-align:center;font-size:11px;color:#9ca3af;margin-bottom:8px}
+#hint{text-align:center;color:#fb923c;font-size:13px;margin:6px 0}
+#warn{text-align:center;color:#f87171;min-height:18px;font-size:13px;margin-top:6px}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.slot{background:#1f2937;border-radius:10px;padding:10px;font-size:13px;text-align:center;color:#6b7280}
+.slot.full{color:#fff;background:#374151}
+#joinbtn{width:100%;padding:14px;border:0;border-radius:12px;background:#22c55e;color:#fff;font-size:17px;font-weight:bold}
+#joinbtn.leave{background:#ef4444}
+.adm{display:none;background:#1f2937;border:1px dashed #3b82f6;border-radius:10px;padding:8px;margin-bottom:10px}
+.admt{font-size:12px;color:#93c5fd;margin-bottom:6px}
+#houseline{font-size:12px;color:#facc15;margin-bottom:6px}
+#roster{max-height:140px;overflow-y:auto;margin-bottom:6px}
+.rr{display:flex;justify-content:space-between;font-size:12px;padding:4px 2px;border-bottom:1px solid #374151}
+.rr .on{color:#4ade80}.rr .off{color:#6b7280}
+.dep{display:flex;gap:6px;margin-bottom:6px}
+.dep input{flex:1;min-width:0;padding:8px;border-radius:10px;border:1px solid #374151;background:#111827;color:#fff;font-size:14px}
+.dep button{padding:8px 14px;border:0;border-radius:10px;background:#3b82f6;color:#fff;font-size:13px;font-weight:bold;white-space:nowrap}
+#gameView{display:none}
+#cv{position:fixed;left:0;top:0;width:100%;height:100%;background:#0b1220;z-index:5;touch-action:none}
+#endModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;align-items:center;justify-content:center;padding:16px}
+.endBox{background:#fff;color:#222;border-radius:16px;width:100%;max-width:340px;padding:16px;text-align:center}
+.endBox h2{margin:0 0 6px}
+.endBox table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+.endBox td,.endBox th{padding:4px;border-bottom:1px solid #e5e7eb}
+.endBox .w{color:#16a34a;font-weight:bold}
+#blockbox{display:none;position:fixed;inset:0;background:#111827;z-index:30;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:18px;color:#f87171}
+</style>
+</head>
+<body>
+<div id="blockbox"><div id="blocktext"></div></div>
 
+<div id="endModal"><div class="endBox">
+  <h2 id="endTitle">Match over</h2>
+  <div id="endWin"></div>
+  <table id="endTable"></table>
+  <div id="endRedir" style="font-size:13px;color:#555"></div>
+</div></div>
+
+<div id="lobbyView">
+  <div class="stats">
+    <div class="stat">Players<b id="pl">0/8</b></div>
+    <div class="stat">Start in<b id="tm">--</b></div>
+    <div class="stat">Balance (Birr)<b id="bal">0</b></div>
+  </div>
+  <div class="demo" id="demo">Demo Birr only, not real money.</div>
+
+  <div class="adm" id="admin">
+    <div class="admt">Host panel: tap a player to fill the ID</div>
+    <div id="houseline"></div>
+    <div id="roster"></div>
+    <div class="dep">
+      <input id="tid" type="text" inputmode="numeric" placeholder="Player ID">
+      <input id="amt" type="number" inputmode="numeric" placeholder="Birr">
+      <button onclick="addBirr()">Add</button>
+    </div>
+    <div class="dep">
+      <input id="secs" type="number" inputmode="numeric" placeholder="Match time (seconds)">
+      <button onclick="setTime()">Set time</button>
+    </div>
+    <div id="timeinfo" style="font-size:12px;color:#9ca3af"></div>
+  </div>
+
+  <div id="hint"></div>
+  <div class="slots" id="slots"></div>
+  <button id="joinbtn" onclick="toggleJoin()">Join match</button>
+  <div id="warn"></div>
+</div>
+
+<canvas id="cv" style="display:none"></canvas>
+
+<script>
+if (window.Telegram && Telegram.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); }
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+function resize(){ cv.width = innerWidth; cv.height = innerHeight; }
+addEventListener("resize", resize); resize();
+const WORLD_W = 1600, WORLD_H = 800, PW = 24, PH = 40;
+const PLATS = [
+  {x:0,y:760,w:1600,h:40},{x:200,y:600,w:300,h:16},{x:650,y:520,w:300,h:16},{x:1100,y:600,w:300,h:16},
+  {x:400,y:400,w:250,h:16},{x:950,y:400,w:250,h:16},{x:100,y:250,w:250,h:16},{x:1250,y:250,w:250,h:16},{x:675,y:260,w:250,h:16}
+];
+const COLORS = ["#ef4444","#3b82f6","#22c55e","#eab308","#a855f7","#f97316","#14b8a6","#ec4899"];
+let ws, S = null, stopped = false, lastRoster = "";
+let inp = {l:0,r:0,u:0,f:0,a:0};
+let lastMe = {x:800,y:400};
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function $(id){ return document.getElementById(id); }
+function warn(t){ $("warn").textContent = t; setTimeout(()=>{ $("warn").textContent = ""; }, 3500); }
+function send(o){ if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+function showBlock(t){ stopped = true; $("blocktext").textContent = t; $("blockbox").style.display = "flex"; }
+
+function toggleJoin(){ send({ type: (S && S.inLobby) ? "leave" : "join" }); }
+function addBirr(){
+  const id = $("tid").value.trim();
+  const amt = Math.trunc(Number($("amt").value));
+  if (!id) { warn("Tap a player or type the player ID."); return; }
+  if (!amt) { warn("Type an amount in Birr."); return; }
+  send({ type: "deposit", target: id, amount: amt });
+  $("amt").value = "";
+}
+function setTime(){
+  const s = Math.trunc(Number($("secs").value));
+  if (!s) { warn("Type the match time in seconds (30 to 1800)."); return; }
+  send({ type: "settime", seconds: s });
+}
+$("roster").addEventListener("click", e => {
+  const row = e.target.closest(".rr");
+  if (row) $("tid").value = row.getAttribute("data-id");
+});
+function drawRoster(s){
+  const r = s.roster || [];
+  const k = JSON.stringify(r) + s.houseTotal + s.onlineCount;
+  if (k === lastRoster) return;
+  lastRoster = k;
+  $("houseline").textContent = "Online: " + s.onlineCount + "   House total: " + s.houseTotal + " Birr";
+  $("roster").innerHTML = r.map(p => '<div class="rr" data-id="'+esc(p.id)+'"><span class="'+(p.online?'on':'off')+'">'+esc(p.name)+' · '+esc(p.id)+'</span><b>'+p.balance+' Birr</b></div>').join("") || "No players yet.";
+}
+
+// ----- controls -----
+const sticks = {};
+function calc(){
+  inp.l = inp.r = inp.u = inp.f = 0;
+  Object.values(sticks).forEach(s => {
+    const dx = s.x - s.ox, dy = s.y - s.oy, m = Math.hypot(dx, dy);
+    if (s.side === "L") {
+      if (dx < -18) inp.l = 1;
+      if (dx > 18) inp.r = 1;
+      if (dy < -25) inp.u = 1;
+    } else if (m > 15) {
+      inp.a = Math.atan2(dy, dx);
+      inp.f = 1;
+    }
+  });
+}
+cv.addEventListener("touchstart", e => {
+  e.preventDefault();
+  for (const t of e.changedTouches) {
+    sticks[t.identifier] = { side: t.clientX < innerWidth / 2 ? "L" : "R", ox: t.clientX, oy: t.clientY, x: t.clientX, y: t.clientY };
+  }
+  calc();
+}, { passive: false });
+cv.addEventListener("touchmove", e => {
+  e.preventDefault();
+  for (const t of e.changedTouches) { const s = sticks[t.identifier]; if (s) { s.x = t.clientX; s.y = t.clientY; } }
+  calc();
+}, { passive: false });
+function endTouch(e){
+  e.preventDefault();
+  for (const t of e.changedTouches) delete sticks[t.identifier];
+  calc();
+}
+cv.addEventListener("touchend", endTouch, { passive: false });
+cv.addEventListener("touchcancel", endTouch, { passive: false });
+
+const keys = {};
+addEventListener("keydown", e => { keys[e.key.toLowerCase()] = 1; kb(); });
+addEventListener("keyup", e => { keys[e.key.toLowerCase()] = 0; kb(); });
+function kb(){
+  if (Object.keys(sticks).length) return;
+  inp.l = (keys["a"] || keys["arrowleft"]) ? 1 : 0;
+  inp.r = (keys["d"] || keys["arrowright"]) ? 1 : 0;
+  inp.u = (keys["w"] || keys["arrowup"] || keys[" "]) ? 1 : 0;
+}
+cv.addEventListener("mousemove", e => {
+  if (Object.keys(sticks).length || !view) return;
+  const mx = (lastMe.x + PW/2 - view.camX) * view.scale, my = (lastMe.y + 16 - view.camY) * view.scale;
+  inp.a = Math.atan2(e.clientY - my, e.clientX - mx);
+});
+cv.addEventListener("mousedown", () => { if (!Object.keys(sticks).length) inp.f = 1; });
+addEventListener("mouseup", () => { if (!Object.keys(sticks).length) inp.f = 0; });
+
+setInterval(() => {
+  if (S && S.state === "playing") send({ type: "input", l: inp.l, r: inp.r, u: inp.u, f: inp.f, a: inp.a });
+}, 33);
+
+// ----- drawing -----
+let view = null;
+function render(){
+  requestAnimationFrame(render);
+  if (!S || S.state === "lobby" || !S.pl) return;
+  const W = cv.width, H = cv.height;
+  const viewW = 900, scale = W / viewW, viewH = H / scale;
+  const me = S.pl.find(p => p.i === S.me);
+  if (me) { lastMe = { x: me.x, y: me.y }; }
+  let cx = lastMe.x + PW / 2, cy = lastMe.y + PH / 2;
+  cx = Math.max(viewW / 2, Math.min(WORLD_W - viewW / 2, cx));
+  cy = viewH >= WORLD_H ? WORLD_H / 2 : Math.max(viewH / 2, Math.min(WORLD_H - viewH / 2, cy));
+  const camX = cx - viewW / 2, camY = cy - viewH / 2;
+  view = { scale, camX, camY };
+  ctx.fillStyle = "#0b1220"; ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  ctx.scale(scale, scale);
+  ctx.translate(-camX, -camY);
+  ctx.fillStyle = "#111c33"; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+  ctx.fillStyle = "#4b5563";
+  PLATS.forEach(p => ctx.fillRect(p.x, p.y, p.w, p.h));
+  S.pl.forEach(p => {
+    if (!p.a) return;
+    const col = COLORS[p.i % 8];
+    ctx.fillStyle = col; ctx.fillRect(p.x, p.y, PW, PH);
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(p.x + PW/2, p.y + 16);
+    ctx.lineTo(p.x + PW/2 + Math.cos(p.g) * 26, p.y + 16 + Math.sin(p.g) * 26); ctx.stroke();
+    ctx.fillStyle = "#000"; ctx.fillRect(p.x - 4, p.y - 12, PW + 8, 5);
+    ctx.fillStyle = "#22c55e"; ctx.fillRect(p.x - 4, p.y - 12, (PW + 8) * p.h / 100, 5);
+    ctx.fillStyle = "#fff"; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(p.n + (p.i === S.me ? " (you)" : ""), p.x + PW/2, p.y - 18);
+  });
+  ctx.fillStyle = "#facc15";
+  (S.b || []).forEach(b => ctx.fillRect(b[0] - 2, b[1] - 2, 4, 4));
+  ctx.restore();
+
+  // HUD
+  const mm = Math.floor(S.timeLeft / 60), ss = String(S.timeLeft % 60).padStart(2, "0");
+  ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = "bold 22px sans-serif";
+  ctx.fillText(mm + ":" + ss, W / 2, 30);
+  ctx.textAlign = "left"; ctx.font = "13px sans-serif";
+  const sorted = S.pl.slice().sort((a, b) => b.k - a.k || a.d - b.d);
+  sorted.forEach((p, i) => {
+    ctx.fillStyle = COLORS[p.i % 8];
+    ctx.fillText((i + 1) + ". " + p.n + "  " + p.k + "/" + p.d, 10, 22 + i * 16);
+  });
+  if (me) {
+    ctx.fillStyle = "#000"; ctx.fillRect(10, H - 24, 120, 8);
+    ctx.fillStyle = "#38bdf8"; ctx.fillRect(10, H - 24, 120 * me.f / 100, 8);
+    ctx.fillStyle = "#fff"; ctx.fillText("Ammo " + me.am, 10, H - 32);
+  } else {
+    ctx.fillStyle = "#f87171"; ctx.textAlign = "center"; ctx.fillText("Respawning...", W / 2, H / 2);
+  }
+  Object.values(sticks).forEach(s => {
+    ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(s.ox, s.oy, 40, 0, 7); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.35)";
+    ctx.beginPath(); ctx.arc(s.x, s.y, 20, 0, 7); ctx.fill();
+  });
+}
+requestAnimationFrame(render);
+
+function showEnd(s){
+  const m = $("endModal");
+  if (s.state !== "result" || !s.result) { m.style.display = "none"; return; }
+  m.style.display = "flex";
+  const r = s.result;
+  if (r.refund) {
+    $("endTitle").textContent = "No winner";
+    $("endWin").textContent = "Nobody scored a kill. Entries are refunded.";
+  } else {
+    $("endTitle").textContent = "Match over";
+    $("endWin").innerHTML = "<b>" + esc(r.winners.join(", ")) + "</b> won the match.<br><span style='color:#16a34a'>Prize: " + r.prize + " Birr each</span>";
+  }
+  $("endTable").innerHTML = "<tr><th>#</th><th>Player</th><th>Kills</th><th>Deaths</th></tr>" +
+    r.ranked.map((p, i) => '<tr class="'+(p.w?'w':'')+'"><td>'+(i+1)+'</td><td>'+esc(p.n)+'</td><td>'+p.k+'</td><td>'+p.d+'</td></tr>').join("");
+  $("endRedir").textContent = "Back to lobby in " + s.countdown + " seconds...";
+}
+
+function draw(s){
+  S = s;
+  const lobby = s.state === "lobby";
+  $("lobbyView").style.display = lobby ? "block" : "none";
+  cv.style.display = lobby ? "none" : "block";
+  $("bal").textContent = s.balance;
+  $("pl").textContent = s.lobby.length + "/" + s.maxPlayers;
+  $("tm").textContent = s.lobby.length >= s.minPlayers ? s.countdown : "--";
+  $("demo").textContent = "Demo Birr only, not real money. Entry " + s.stake + " Birr. Prize " + s.prize + " Birr (after " + s.housePercent + "% house share). Match time: " + s.matchSeconds + "s. Most kills wins.";
+  $("admin").style.display = s.isAdmin ? "block" : "none";
+  if (s.isAdmin) { drawRoster(s); $("timeinfo").textContent = "Current match time: " + s.matchSeconds + " seconds (applies to the next match)"; }
+  if (lobby) {
+    let h = "";
+    for (let i = 0; i < s.maxPlayers; i++) h += '<div class="slot' + (s.lobby[i] ? ' full' : '') + '">' + (s.lobby[i] ? esc(s.lobby[i]) : "Empty slot") + '</div>';
+    $("slots").innerHTML = h;
+    const jb = $("joinbtn");
+    jb.textContent = s.inLobby ? "Leave match" : "Join match (" + s.stake + " Birr)";
+    jb.className = s.inLobby ? "leave" : "";
+    $("hint").textContent = (!s.inLobby && s.balance < s.stake) ? "You need at least " + s.stake + " Birr. Use /deposit in the bot to ask the host." : (s.lobby.length < s.minPlayers ? "Waiting for at least " + s.minPlayers + " players..." : "");
+  }
+  showEnd(s);
+}
+
+function connect(){
+  ws = new WebSocket((location.protocol === "https:" ? "wss" : "ws") + "://" + location.host);
+  ws.onopen = () => {
+    const id = (window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) || "";
+    send({ type: "auth", initData: id });
+  };
+  ws.onmessage = e => {
+    const d = JSON.parse(e.data);
+    if (d.type === "state") draw(d);
+    else if (d.type === "full") warn("The match is full.");
+    else if (d.type === "busy") warn("A match is running. Join the next one.");
+    else if (d.type === "nofunds") warn("Not enough demo Birr. Ask the host to add Birr.");
+    else if (d.type === "badamount") warn("Check the player ID and the amount.");
+    else if (d.type === "badtime") warn("Match time must be 30 to 1800 seconds.");
+    else if (d.type === "timeset") warn("Match time set to " + d.seconds + " seconds.");
+    else if (d.type === "notadmin") warn("Only the host can do that.");
+    else if (d.type === "blocked") showBlock("You can't join this game.");
+    else if (d.type === "denied") showBlock(d.reason || "You can't join this game.");
+  };
+  ws.onclose = () => { if (!stopped) setTimeout(connect, 2000); };
+}
+connect();
+</script>
+</body>
+</html>
