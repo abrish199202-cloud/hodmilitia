@@ -42,7 +42,7 @@ let matchSeconds = Math.min(1800, Math.max(30, Number(process.env.MATCH_SECONDS)
 // DEMO BIRR ONLY: not real money
 const STAKE = 10;
 const HOUSE_PERCENT = 20;
-const START_BALANCE = 100;
+const START_BALANCE = 0;
 const MAX_DEPOSIT = 10000;
 const MAX_BALANCE = 100000;
 const wallets = {};
