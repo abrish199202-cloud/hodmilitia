@@ -70,7 +70,7 @@ const PLATS = [
 const SPAWNS = [
   { x: 300, y: 560 }, { x: 750, y: 480 }, { x: 1200, y: 560 }, { x: 480, y: 360 },
   { x: 1050, y: 360 }, { x: 180, y: 210 }, { x: 1330, y: 210 }, { x: 760, y: 220 },
-  { x: 350, y: 700 }, { x: 650, y: 700 }, { x: 950, y: 700 }, { x: 1250, y: 700 }
+  { x: 350, y: 700 }, { x: 650, y: 700 }, { x: 950, y: 700 }, { x: 1250, y: 700 },
 ];
 let state = "lobby";
 let countdown = LOBBY_SECONDS;
@@ -381,7 +381,7 @@ function handleAuth(ws, initData) {
   broadcast();
 }
 
-// ---------- Lobby ----------
+// ---------- Lobby and match flow ----------
 function leaveLobby(ws) {
   const i = lobby.indexOf(ws);
   if (i >= 0) lobby.splice(i, 1);
@@ -392,7 +392,7 @@ function makePlayer(ws, i) {
     id: i, key: walletKey(ws), name: ws.tgName || "Player", ws: ws,
     x: s.x, y: s.y, vx: 0, vy: 0, hp: 100, fuel: 100, ammo: 30, reload: 0, cool: 0,
     alive: true, respawn: 0, kills: 0, deaths: 0, aim: 0, left: false,
-    inp: { l: 0, r: 0, u: 0, f: 0, a: 0 },
+    inp: { l: 0, r: 0, u: 0, d: 0, f: 0, a: 0 },
   };
 }
 function startMatch() {
@@ -478,6 +478,7 @@ function step(dt) {
     const i = p.inp;
     p.vx = ((i.r ? 1 : 0) - (i.l ? 1 : 0)) * 260;
     p.vy += 1400 * dt;
+    if (i.d) p.vy += 1800 * dt; // fast fall, and drop through platforms below
     if (i.u && p.fuel > 0) {
       p.vy = Math.max(p.vy - 3200 * dt, -380);
       p.fuel -= 70 * dt;
@@ -489,7 +490,7 @@ function step(dt) {
     if (p.x > WORLD_W - PW) p.x = WORLD_W - PW;
     if (p.y < 0) { p.y = 0; if (p.vy < 0) p.vy = 0; }
     let ground = false;
-    for (const pl of PLATS) {
+    for (const pl of i.d ? [] : PLATS) {
       if (p.vy >= 0 && prevBottom <= pl.y + 2 && p.y + PH >= pl.y && p.x + PW > pl.x && p.x < pl.x + pl.w) {
         p.y = pl.y - PH; p.vy = 0; ground = true;
       }
@@ -602,7 +603,7 @@ setInterval(() => {
     broadcast();
   } else if (tickN % 30 === 0) {
     if (state === "lobby") {
-      if (lobby.length >= MIN_PLAYERS) {
+      if (lobby.length >= MIN_PLAYERS && hostOnline()) {
         countdown--;
         if (lobby.length >= MAX_PLAYERS && countdown > 5) countdown = 5;
         if (countdown <= 0) startMatch();
@@ -617,6 +618,15 @@ setInterval(() => {
   }
 }, 33);
 
+// The host must be online for a match to start
+function hostOnline() {
+  let on = false;
+  wss.clients.forEach((c) => {
+    if (c.authed && c.tgId && ADMINS.has(c.tgId)) on = true;
+  });
+  return on;
+}
+
 // ---------- Connections ----------
 wss.on("connection", (ws) => {
   ws.wid = nextId++;
@@ -630,7 +640,7 @@ wss.on("connection", (ws) => {
         p.ws = null;
         p.left = true;
         p.alive = false;
-        p.inp = { l: 0, r: 0, u: 0, f: 0, a: 0 };
+        p.inp = { l: 0, r: 0, u: 0, d: 0, f: 0, a: 0 };
       }
     }
   });
@@ -645,7 +655,7 @@ wss.on("connection", (ws) => {
       const p = players[ws.slot];
       if (!p || p.ws !== ws) return;
       p.inp = {
-        l: d.l ? 1 : 0, r: d.r ? 1 : 0, u: d.u ? 1 : 0, f: d.f ? 1 : 0,
+        l: d.l ? 1 : 0, r: d.r ? 1 : 0, u: d.u ? 1 : 0, d: d.d ? 1 : 0, f: d.f ? 1 : 0,
         a: Number.isFinite(Number(d.a)) ? Number(d.a) : 0,
       };
     } else if (d.type === "join") {
