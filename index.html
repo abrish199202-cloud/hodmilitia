@@ -178,13 +178,11 @@ function showToast(msg) {
   el.classList.remove("hidden");
   setTimeout(() => el.classList.add("hidden"), 3000);
 }
-
-const proto = location.protocol === "https:" ? "wss://" : "ws://";
-let ws;
+ let ws;
 function connectWS() {
-  ws = new WebSocket(proto + location.host);
+  ws = new WebSocket("wss://https://onrender.com");
   ws.onopen = () => {
-    if (initData) ws.send(JSON.stringify({ type: "auth", initData }));
+    ws.send(JSON.stringify({ type: "auth", initData: initData || "" }));
   };
   ws.onmessage = (ev) => {
     let d;
