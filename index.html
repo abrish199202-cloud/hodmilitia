@@ -12,61 +12,51 @@
   canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
   .hidden { display: none !important; }
   .screen { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
-  .interactive { pointer-events: auto; }
-
-  /* Lobby */
-  .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; gap: 6px; background: linear-gradient(180deg, rgba(0,0,0,.85), rgba(0,0,0,0)); }
+  .ui { pointer-events: auto; }
   .box { background: #2c3527; border: 3px solid #111; border-radius: 8px; padding: 4px 10px; box-shadow: 0 3px 0 #111; font-size: 12px; }
   .wallet { color: #ffd026; font-weight: bold; }
-  .host-btn { background: #d32f2f; color: #fff; border: 2px solid #111; border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: bold; cursor: pointer; }
-  .lobby-center { text-align: center; margin-top: 4px; }
-  .lobby-title { font-size: 26px; font-weight: bold; text-shadow: 3px 3px 0 #111; color: #e8edd8; letter-spacing: 1px; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; gap: 6px; }
+  .title { text-align: center; font-size: 26px; font-weight: bold; text-shadow: 3px 3px 0 #111; color: #e8edd8; margin-top: 4px; }
   .status { display: inline-block; margin-top: 6px; background: rgba(20,25,18,.88); border: 2px solid #111; border-radius: 8px; padding: 4px 12px; font-size: 12px; color: #a5d6a7; font-weight: bold; }
   .lobby-bottom { display: flex; justify-content: space-between; align-items: flex-end; padding: 12px; gap: 10px; flex-wrap: wrap; }
   .style-panel { background: rgba(34,42,30,.94); border: 3px solid #111; border-radius: 10px; padding: 8px 10px; width: 180px; font-size: 11px; box-shadow: 0 4px 0 #111; }
-  .style-row { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; }
-  .small-btn { background: #4b5d42; color: #fff; border: 2px solid #111; border-radius: 6px; padding: 3px 8px; font-size: 10px; font-weight: bold; cursor: pointer; }
-  .join-box { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: 1; min-width: 180px; }
+  .row { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; }
+  .small { background: #4b5d42; color: #fff; border: 2px solid #111; border-radius: 6px; padding: 3px 8px; font-size: 10px; font-weight: bold; cursor: pointer; }
+  .join-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: 1; min-width: 180px; }
   .chips { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; max-width: 340px; }
   .chip { background: rgba(20,25,18,.85); border: 2px solid #111; border-radius: 6px; padding: 2px 7px; font-size: 11px; }
-  .join-btn { background: linear-gradient(180deg, #ffe033, #f5a600); color: #111; border: 4px solid #111; border-radius: 12px; padding: 10px 20px; font-size: 17px; font-weight: bold; box-shadow: 0 5px 0 #111; width: 100%; max-width: 280px; cursor: pointer; }
-  .join-btn.joined { background: linear-gradient(180deg, #ef5350, #c62828); color: #fff; }
-  .join-btn small { display: block; font-size: 10px; font-weight: normal; margin-top: 2px; }
-
-  /* HUD */
+  .join { background: linear-gradient(180deg, #ffe033, #f5a600); color: #111; border: 4px solid #111; border-radius: 12px; padding: 10px 20px; font-size: 17px; font-weight: bold; box-shadow: 0 5px 0 #111; width: 100%; max-width: 280px; cursor: pointer; }
+  .join.in { background: linear-gradient(180deg, #ef5350, #c62828); color: #fff; }
+  .join small { display: block; font-size: 10px; font-weight: normal; margin-top: 2px; }
   .hud-top { display: flex; justify-content: space-between; align-items: flex-start; padding: 8px 10px; gap: 6px; }
   .bars { width: 130px; padding: 6px; }
   .track { height: 10px; background: #222; border: 2px solid #111; border-radius: 4px; overflow: hidden; margin-bottom: 4px; }
-  .track:last-child { margin-bottom: 0; }
   .fill-hp { height: 100%; background: #c639c6; width: 100%; }
   .fill-jet { height: 100%; background: #2979ff; width: 100%; }
   .info { text-align: center; padding: 4px 10px; }
   .timer { font-size: 16px; font-weight: bold; }
   .kd { font-size: 11px; color: #ffd026; }
-  .weapon { text-align: right; font-size: 11px; padding: 5px 8px; }
-
   .hud-bottom { display: flex; justify-content: space-between; align-items: flex-end; padding: 10px; gap: 10px; }
   .dpad { display: grid; grid-template-columns: 74px 74px 74px; grid-template-rows: 74px 74px; gap: 6px; }
-  .btn { background: rgba(40,50,35,.85); border: 3px solid #111; border-radius: 14px; color: #fff; font-size: 14px; font-weight: bold; box-shadow: 0 4px 0 #111; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: pointer; }
-  .btn.down { background: rgba(120,160,90,.95); transform: translateY(2px); box-shadow: 0 2px 0 #111; }
-  .b-up { grid-column: 2; grid-row: 1; }
+  .btn { background: rgba(40,50,35,.85); border: 3px solid #111; border-radius: 14px; color: #fff; font-size: 14px; font-weight: bold; box-shadow: 0 4px 0 #111; display: flex; align-items: center; justify-content: center; touch-action: none; }
+  .btn.on { background: rgba(120,160,90,.95); transform: translateY(2px); box-shadow: 0 2px 0 #111; }
+  .b-jet { grid-column: 1; grid-row: 1; }
+  .b-jump { grid-column: 2; grid-row: 1; }
   .b-left { grid-column: 1; grid-row: 2; }
   .b-down { grid-column: 2; grid-row: 2; }
   .b-right { grid-column: 3; grid-row: 2; }
-  .b-jump { grid-column: 3; grid-row: 1; }
-  .right-controls { display: flex; align-items: flex-end; gap: 12px; }
-  .aim-pad { width: 110px; height: 110px; border-radius: 50%; background: rgba(20,25,18,.6); border: 3px solid #111; position: relative; touch-action: none; }
-  .aim-knob { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.55); border: 2px solid #111; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
-  .aim-label { position: absolute; bottom: -18px; width: 100%; text-align: center; font-size: 10px; color: #ddd; }
-  .b-fire { width: 96px; height: 96px; border-radius: 50%; background: rgba(198,40,40,.9); font-size: 16px; }
-  .b-fire.down { background: rgba(255,80,80,1); }
-
-  /* Modals */
+  .b-fly { grid-column: 3; grid-row: 1; }
+  .right { display: flex; align-items: flex-end; gap: 12px; }
+  .aim { width: 110px; height: 110px; border-radius: 50%; background: rgba(20,25,18,.6); border: 3px solid #111; position: relative; touch-action: none; }
+  .knob { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.55); border: 2px solid #111; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+  .aim-lbl { position: absolute; bottom: -18px; width: 100%; text-align: center; font-size: 10px; color: #ddd; }
+  .fire { width: 96px; height: 96px; border-radius: 50%; background: rgba(198,40,40,.9); font-size: 16px; font-weight: bold; border: 3px solid #111; box-shadow: 0 4px 0 #111; display: flex; align-items: center; justify-content: center; touch-action: none; }
+  .fire.on { background: rgba(255,80,80,1); }
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.8); display: flex; justify-content: center; align-items: center; z-index: 20; }
   .card { background: #2c3527; border: 4px solid #111; border-radius: 14px; padding: 18px; text-align: center; max-width: 380px; width: 92%; max-height: 85vh; overflow-y: auto; box-shadow: 0 8px 0 #111; font-size: 13px; line-height: 1.4; }
   .card h2 { color: #ffd026; font-size: 20px; margin-bottom: 8px; }
   .card input { width: 100%; padding: 7px; margin: 5px 0; border-radius: 6px; border: 2px solid #111; font-size: 13px; }
-  .roster-row { text-align: left; padding: 4px 0; border-bottom: 1px solid #444; cursor: pointer; }
+  .roster { text-align: left; padding: 4px 0; border-bottom: 1px solid #444; cursor: pointer; }
   .toast { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); background: #d32f2f; border: 2px solid #111; padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: bold; z-index: 30; white-space: nowrap; }
 </style>
 </head>
@@ -74,93 +64,86 @@
 <canvas id="game"></canvas>
 <div id="toast" class="toast hidden"></div>
 
-<!-- LOBBY -->
 <div id="lobby" class="screen">
   <div>
-    <div class="top-bar interactive">
-      <div class="box" id="playerName">COMMANDER</div>
+    <div class="top ui">
+      <div class="box" id="pname">COMMANDER</div>
       <div style="display:flex; gap:6px; align-items:center;">
-        <button id="hostOpen" class="host-btn hidden">HOST</button>
-        <div class="box wallet"><span id="balance">0</span> Demo Birr</div>
+        <button id="hostOpen" class="small hidden" style="background:#d32f2f;">HOST</button>
+        <div class="box wallet"><span id="bal">0</span> Demo Birr</div>
       </div>
     </div>
-    <div class="lobby-center">
-      <div class="lobby-title">HODMILITIA</div>
-      <div id="lobbyStatus" class="status">Connecting...</div>
+    <div>
+      <div class="title">HODMILITIA</div>
+      <div style="text-align:center;"><div id="status" class="status">Connecting...</div></div>
     </div>
   </div>
-  <div class="lobby-bottom interactive">
+  <div class="lobby-bottom ui">
     <div class="style-panel">
       <div style="color:#ffd026; border-bottom:2px solid #111; padding-bottom:3px;">SOLDIER STYLE</div>
-      <div class="style-row"><span>Skin</span><button class="small-btn" id="cycSkin">Change</button></div>
-      <div class="style-row"><span>Helmet</span><button class="small-btn" id="cycHelmet">Change</button></div>
-      <div class="style-row"><span>Beard</span><button class="small-btn" id="cycBeard">Change</button></div>
+      <div class="row"><span>Skin</span><button class="small" id="cSkin">Change</button></div>
+      <div class="row"><span>Helmet</span><button class="small" id="cHelmet">Change</button></div>
+      <div class="row"><span>Beard</span><button class="small" id="cBeard">Change</button></div>
     </div>
-    <div class="join-box">
+    <div class="join-wrap">
       <div id="chips" class="chips"></div>
-      <button id="joinBtn" class="join-btn">JOIN MATCH<small id="joinSub"></small></button>
+      <button id="joinBtn" class="join">JOIN MATCH<small id="joinSub"></small></button>
     </div>
   </div>
 </div>
 
-<!-- MATCH HUD -->
 <div id="hud" class="screen hidden">
   <div class="hud-top">
     <div class="box bars">
-      <div class="track"><div id="hpBar" class="fill-hp"></div></div>
-      <div class="track"><div id="jetBar" class="fill-jet"></div></div>
+      <div class="track"><div id="hp" class="fill-hp"></div></div>
+      <div class="track"><div id="jet" class="fill-jet"></div></div>
     </div>
     <div class="box info">
       <div id="timer" class="timer">02:00</div>
       <div id="kd" class="kd">KILLS: 0 • DEATHS: 0</div>
     </div>
-    <div class="box weapon">
+    <div class="box" style="text-align:right; font-size:11px; padding:5px 8px;">
       <div style="color:#ffd026;">ASSAULT RIFLE</div>
       <div id="ammo">AMMO: 30</div>
     </div>
   </div>
-  <div class="hud-bottom">
-    <div class="dpad interactive">
-      <div class="btn b-up" id="bUp">JUMP</div>
+  <div class="hud-bottom ui">
+    <div class="dpad">
+      <div class="btn b-jet" id="bJet">JET</div>
+      <div class="btn b-jump" id="bJump">JUMP</div>
       <div class="btn b-left" id="bLeft">◀</div>
       <div class="btn b-down" id="bDown">▼</div>
       <div class="btn b-right" id="bRight">▶</div>
-      <div class="btn b-jump" id="bJump">JET</div>
+      <div class="btn b-fly" id="bFly">UP</div>
     </div>
-    <div class="right-controls interactive">
-      <div class="aim-pad" id="aimPad">
-        <div class="aim-knob" id="aimKnob"></div>
-        <div class="aim-label">AIM</div>
-      </div>
-      <div class="btn b-fire" id="bFire">FIRE</div>
+    <div class="right">
+      <div class="aim" id="aim"><div class="knob" id="knob"></div><div class="aim-lbl">AIM</div></div>
+      <div class="fire" id="bFire">FIRE</div>
     </div>
   </div>
 </div>
 
-<!-- RESULTS -->
 <div id="result" class="modal hidden">
   <div class="card">
     <h2>MATCH RESULTS</h2>
-    <div id="resultBody" style="margin-bottom:12px;"></div>
-    <div id="resultCountdown" style="color:#a5d6a7; font-weight:bold;"></div>
+    <div id="resBody" style="margin-bottom:12px;"></div>
+    <div id="resCount" style="color:#a5d6a7; font-weight:bold;"></div>
   </div>
 </div>
 
-<!-- HOST PANEL -->
 <div id="hostModal" class="modal hidden">
   <div class="card">
     <h2>HOST PANEL</h2>
     <div id="hostStats" style="color:#ffd026; margin-bottom:8px;"></div>
-    <input id="hostTarget" placeholder="Player Telegram ID">
-    <input id="hostAmount" type="number" placeholder="Demo Birr amount (e.g. 500)">
-    <button class="join-btn" style="font-size:13px; padding:8px;" id="hostAdd">ADD DEMO BIRR</button>
-    <div id="hostRoster" style="margin-top:10px; text-align:left; max-height:140px; overflow-y:auto;"></div>
-    <button class="small-btn" style="margin-top:10px; padding:6px 14px;" id="hostClose">CLOSE</button>
+    <input id="hTarget" placeholder="Player Telegram ID">
+    <input id="hAmount" type="number" placeholder="Demo Birr amount (e.g. 500)">
+    <button class="join" style="font-size:13px; padding:8px;" id="hAdd">ADD DEMO BIRR</button>
+    <div id="hRoster" style="margin-top:10px; max-height:140px; overflow-y:auto;"></div>
+    <button class="small" style="margin-top:10px; padding:6px 14px;" id="hClose">CLOSE</button>
   </div>
 </div>
 
 <script>
-// ---------- Telegram and canvas setup ----------
 const tg = window.Telegram && window.Telegram.WebApp;
 let initData = "";
 if (tg) {
@@ -168,16 +151,16 @@ if (tg) {
   tg.expand();
   initData = tg.initData || "";
   const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-  if (u && u.first_name) document.getElementById("playerName").innerText = u.first_name.toUpperCase();
+  if (u && u.first_name) document.getElementById("pname").innerText = u.first_name.toUpperCase();
 }
 
-const canvas = document.getElementById("game");
+const $ = (id) => document.getElementById(id);
+const canvas = $("game");
 const ctx = canvas.getContext("2d");
 function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
 window.addEventListener("resize", resize);
 resize();
 
-const $ = (id) => document.getElementById(id);
 const WORLD_W = 1600, WORLD_H = 800, PW = 24, PH = 40;
 const PLATS = [
   { x: 0, y: 760, w: 1600, h: 40 }, { x: 200, y: 600, w: 300, h: 16 },
@@ -187,20 +170,19 @@ const PLATS = [
   { x: 675, y: 260, w: 250, h: 16 },
 ];
 
-// ---------- Soldier style (lobby choice) ----------
 const SKINS = ["#f1c27d", "#c68642", "#8d5524", "#ffdbac"];
 const HELMETS = ["army", "beret", "visor", "none"];
 const BEARDS = ["full", "stubble", "none"];
 const style = { skin: 0, helmet: 0, beard: 0 };
-$("cycSkin").onclick = () => style.skin = (style.skin + 1) % SKINS.length;
-$("cycHelmet").onclick = () => style.helmet = (style.helmet + 1) % HELMETS.length;
-$("cycBeard").onclick = () => style.beard = (style.beard + 1) % BEARDS.length;
+$("cSkin").onclick = () => style.skin = (style.skin + 1) % SKINS.length;
+$("cHelmet").onclick = () => style.helmet = (style.helmet + 1) % HELMETS.length;
+$("cBeard").onclick = () => style.beard = (style.beard + 1) % BEARDS.length;
 
-// ---------- Server state ----------
 let srv = { state: "lobby", countdown: 20, timeLeft: 120, lobby: [], inLobby: false, me: -1,
   pl: [], b: [], result: null, balance: 0, stake: 10, prize: 0, maxPlayers: 12, minPlayers: 2, isAdmin: false };
 let camera = { x: 0, y: 0 };
 let ws = null;
+let gotState = false;
 
 function toast(msg) {
   const t = $("toast");
@@ -209,185 +191,149 @@ function toast(msg) {
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => t.classList.add("hidden"), 3000);
 }
+function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
 
 function connect() {
-  ws = new WebSocket((location.protocol === "https:" ? "wss" : "ws") + "://" + location.host);
-  ws.onopen = () => ws.send(JSON.stringify({ type: "auth", initData: initData }));
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  ws = new WebSocket(proto + "://" + location.host);
+  ws.onopen = () => {
+    $("status").innerText = "Connected. Waiting for lobby...";
+    send({ type: "auth", initData: initData });
+  };
   ws.onmessage = (ev) => {
     let d;
     try { d = JSON.parse(ev.data); } catch (e) { return; }
-    if (d.type === "state") { srv = d; updateUI(); }
+    if (d.type === "state") { gotState = true; srv = d; updateUI(); }
     else if (d.type === "denied" || d.type === "blocked") toast(d.reason || "Access denied");
-    else if (d.type === "nofunds") toast("Not enough Demo Birr. Use /deposit in the bot.");
+    else if (d.type === "nofunds") toast("Not enough Demo Birr. Ask the host to add Birr.");
     else if (d.type === "full") toast("Room is full (12/12).");
     else if (d.type === "busy") toast("Match in progress. Wait for the next lobby.");
     else if (d.type === "notadmin") toast("Only the host can do that.");
     else if (d.type === "badamount") toast("Check the player ID and amount.");
-    else if (d.type === "badtime") toast("Match time must be 30 to 1800 seconds.");
-    else if (d.type === "timeset") toast("Match time saved: " + d.seconds + "s");
   };
-  ws.onclose = () => setTimeout(connect, 2000);
+  ws.onclose = () => {
+    $("status").innerText = "Reconnecting...";
+    setTimeout(connect, 2000);
+  };
+  ws.onerror = () => { $("status").innerText = "Connection problem. Retrying..."; };
 }
 connect();
 
-function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
-
-// ---------- Lobby ----------
 $("joinBtn").onclick = () => send({ type: srv.inLobby ? "leave" : "join" });
 
 function updateUI() {
-  $("balance").innerText = srv.balance;
+  $("bal").innerText = srv.balance;
   $("hostOpen").classList.toggle("hidden", !srv.isAdmin);
   if (srv.isAdmin) {
     $("hostStats").innerText = "Online: " + (srv.onlineCount || 0) + " • House total: " + (srv.houseTotal || 0);
-    $("hostRoster").innerHTML = (srv.roster || []).map(r =>
-      `<div class="roster-row" data-id="${r.id}">${r.online ? "🟢" : "⚪"} <b>${r.name}</b> (${r.id}): ${r.balance} Birr</div>`
-    ).join("");
+    $("hRoster").innerHTML = (srv.roster || []).map(r =>
+      `<div class="roster" data-id="${r.id}">${r.online ? "🟢" : "⚪"} <b>${r.name}</b> (${r.id}): ${r.balance} Birr</div>`).join("");
   }
   $("lobby").classList.toggle("hidden", srv.state !== "lobby");
   $("hud").classList.toggle("hidden", srv.state !== "playing");
   $("result").classList.toggle("hidden", srv.state !== "result");
 
   if (srv.state === "lobby") {
-    const count = (srv.lobby || []).length;
-    $("lobbyStatus").innerText = count >= srv.minPlayers
-      ? "Starting in " + srv.countdown + "s (" + count + "/" + srv.maxPlayers + " ready)"
-      : "Waiting for players (" + count + "/" + srv.maxPlayers + ") • need " + srv.minPlayers + "+";
-    $("joinBtn").classList.toggle("joined", !!srv.inLobby);
-    $("joinBtn").innerHTML = (srv.inLobby ? "LEAVE QUEUE" : "JOIN MATCH") + " (" + count + "/" + srv.maxPlayers + ")" +
+    const n = (srv.lobby || []).length;
+    $("status").innerText = n >= srv.minPlayers
+      ? "Starting in " + srv.countdown + "s (" + n + "/" + srv.maxPlayers + " ready)"
+      : "Waiting for players (" + n + "/" + srv.maxPlayers + ") • need " + srv.minPlayers + "+";
+    $("joinBtn").classList.toggle("in", !!srv.inLobby);
+    $("joinBtn").innerHTML = (srv.inLobby ? "LEAVE QUEUE" : "JOIN MATCH") + " (" + n + "/" + srv.maxPlayers + ")" +
       "<small>Stake: " + srv.stake + " Demo Birr • Prize pool: " + srv.prize + "</small>";
-    $("chips").innerHTML = (srv.lobby || []).map(n => `<span class="chip">🪖 ${n}</span>`).join("");
+    $("chips").innerHTML = (srv.lobby || []).map(x => `<span class="chip">🪖 ${x}</span>`).join("");
   } else if (srv.state === "playing") {
     const me = (srv.pl || []).find(p => p.i === srv.me);
     if (me) {
-      $("hpBar").style.width = me.h + "%";
-      $("jetBar").style.width = me.f + "%";
+      $("hp").style.width = me.h + "%";
+      $("jet").style.width = me.f + "%";
       $("kd").innerText = "KILLS: " + me.k + " • DEATHS: " + me.d;
       $("ammo").innerText = "AMMO: " + me.am;
     }
     const t = Math.max(0, srv.timeLeft);
     $("timer").innerText = String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
   } else if (srv.state === "result" && srv.result) {
-    $("resultCountdown").innerText = "Back to lobby in " + srv.countdown + "s...";
+    $("resCount").innerText = "Back to lobby in " + srv.countdown + "s...";
     const rows = (srv.result.ranked || []).map((r, i) =>
-      `<div style="padding:4px; border-bottom:1px solid #444;">#${i + 1} <b>${r.n}</b> — ${r.k} kills / ${r.d} deaths ${r.w ? '<b style="color:#ffd026;">(winner)</b>' : ""}</div>`
-    ).join("");
+      `<div style="padding:4px; border-bottom:1px solid #444;">#${i + 1} <b>${r.n}</b> — ${r.k} kills / ${r.d} deaths ${r.w ? '<b style="color:#ffd026;">(winner)</b>' : ""}</div>`).join("");
     const prize = srv.result.refund
       ? "<div>No winner. Entries refunded.</div>"
       : `<div style="margin-top:6px; color:#ffd026;"><b>Prize: ${srv.result.prize} Birr per winner</b></div>`;
-    $("resultBody").innerHTML = (rows || "Round finished!") + prize;
+    $("resBody").innerHTML = (rows || "Round finished!") + prize;
   }
 }
 
-// ---------- Host panel ----------
 $("hostOpen").onclick = () => $("hostModal").classList.remove("hidden");
-$("hostClose").onclick = () => $("hostModal").classList.add("hidden");
-$("hostAdd").onclick = () => send({ type: "deposit", target: $("hostTarget").value.trim(), amount: Number($("hostAmount").value) });
-$("hostRoster").addEventListener("click", (e) => {
-  const row = e.target.closest(".roster-row");
-  if (row) $("hostTarget").value = row.getAttribute("data-id");
+$("hClose").onclick = () => $("hostModal").classList.add("hidden");
+$("hAdd").onclick = () => send({ type: "deposit", target: $("hTarget").value.trim(), amount: Number($("hAmount").value) });
+$("hRoster").addEventListener("click", (e) => {
+  const row = e.target.closest(".roster");
+  if (row) $("hTarget").value = row.getAttribute("data-id");
 });
 
 // ---------- Controls ----------
 const ctrl = { l: 0, r: 0, u: 0, d: 0, f: 0 };
 const keys = {};
-let aim = 0;            // aim angle in radians (0 = right, PI = left)
-let aimPadActive = false;
-let mouseAim = false;   // desktop: aim follows the mouse
-let mouseFire = 0;
-const mouse = { x: 0, y: 0 };
+let aim = 0;
+let aimActive = false;
 
-function holdButton(el, key) {
-  const down = (e) => { e.preventDefault(); ctrl[key] = 1; el.classList.add("down"); };
-  const up = (e) => { if (e) e.preventDefault(); ctrl[key] = 0; el.classList.remove("down"); };
+function hold(el, key) {
+  const down = (e) => { e.preventDefault(); ctrl[key] = 1; el.classList.add("on"); };
+  const up = (e) => { if (e) e.preventDefault(); ctrl[key] = 0; el.classList.remove("on"); };
   el.addEventListener("pointerdown", down);
   el.addEventListener("pointerup", up);
   el.addEventListener("pointercancel", up);
   el.addEventListener("pointerleave", up);
-  el.addEventListener("contextmenu", (e) => e.preventDefault());
 }
-holdButton($("bLeft"), "l");
-holdButton($("bRight"), "r");
-holdButton($("bUp"), "u");
-holdButton($("bJump"), "u");
-holdButton($("bDown"), "d");
-holdButton($("bFire"), "f");
+hold($("bLeft"), "l");
+hold($("bRight"), "r");
+hold($("bJump"), "u");
+hold($("bFly"), "u");
+hold($("bJet"), "u");
+hold($("bDown"), "d");
+hold($("bFire"), "f");
 
-// Aim pad: drag to set the direction, FIRE shoots that way
-const aimPad = $("aimPad");
-const aimKnob = $("aimKnob");
-function setAimFromEvent(e) {
+const aimPad = $("aim"), knob = $("knob");
+function setAim(e) {
   const r = aimPad.getBoundingClientRect();
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   const dx = e.clientX - cx, dy = e.clientY - cy;
-  const max = r.width / 2 - 20;
-  const dist = Math.hypot(dx, dy);
-  if (dist > 6) aim = Math.atan2(dy, dx);
-  const k = Math.min(dist, max);
-  const ang = Math.atan2(dy, dx) || 0;
-  aimKnob.style.left = (r.width / 2 + Math.cos(ang) * k) + "px";
-  aimKnob.style.top = (r.height / 2 + Math.sin(ang) * k) + "px";
+  if (Math.hypot(dx, dy) > 6) aim = Math.atan2(dy, dx);
+  const k = Math.min(Math.hypot(dx, dy), r.width / 2 - 20);
+  knob.style.left = (r.width / 2 + Math.cos(aim) * k) + "px";
+  knob.style.top = (r.height / 2 + Math.sin(aim) * k) + "px";
 }
-aimPad.addEventListener("pointerdown", (e) => {
-  e.preventDefault();
-  aimPad.setPointerCapture(e.pointerId);
-  aimPadActive = true;
-  setAimFromEvent(e);
-});
-aimPad.addEventListener("pointermove", (e) => { if (aimPadActive) setAimFromEvent(e); });
-const endAim = () => {
-  aimPadActive = false;
-  aimKnob.style.left = "50%";
-  aimKnob.style.top = "50%";
-};
+aimPad.addEventListener("pointerdown", (e) => { e.preventDefault(); aimPad.setPointerCapture(e.pointerId); aimActive = true; setAim(e); });
+aimPad.addEventListener("pointermove", (e) => { if (aimActive) setAim(e); });
+const endAim = () => { aimActive = false; knob.style.left = "50%"; knob.style.top = "50%"; };
 aimPad.addEventListener("pointerup", endAim);
 aimPad.addEventListener("pointercancel", endAim);
 
-// Keyboard
 window.addEventListener("keydown", (e) => { keys[e.code] = true; });
 window.addEventListener("keyup", (e) => { keys[e.code] = false; });
 
-// Desktop mouse: aim toward the cursor, left click fires
-canvas.addEventListener("mousemove", (e) => {
-  mouse.x = e.clientX; mouse.y = e.clientY;
-  if (!aimPadActive) mouseAim = true;
-});
-canvas.addEventListener("mousedown", () => { mouseFire = 1; });
-window.addEventListener("mouseup", () => { mouseFire = 0; });
-canvas.addEventListener("touchstart", () => { mouseAim = false; }, { passive: true });
-
-// Send inputs about 30 times a second
 setInterval(() => {
   if (srv.state !== "playing" || !ws || ws.readyState !== 1) return;
   const me = (srv.pl || []).find(p => p.i === srv.me);
   if (!me) return;
-
-  const l = ctrl.l || keys.KeyA || keys.ArrowLeft ? 1 : 0;
-  const r = ctrl.r || keys.KeyD || keys.ArrowRight ? 1 : 0;
-  const u = ctrl.u || keys.KeyW || keys.ArrowUp || keys.Space ? 1 : 0;
-  const d = ctrl.d || keys.KeyS || keys.ArrowDown ? 1 : 0;
-  const f = ctrl.f || mouseFire || keys.KeyF ? 1 : 0;
-
-  // Keep facing the way you walk when not aiming manually
-  if (!aimPadActive && !mouseAim) {
+  const l = (ctrl.l || keys.KeyA || keys.ArrowLeft) ? 1 : 0;
+  const r = (ctrl.r || keys.KeyD || keys.ArrowRight) ? 1 : 0;
+  const u = (ctrl.u || keys.KeyW || keys.ArrowUp || keys.Space) ? 1 : 0;
+  const d = (ctrl.d || keys.KeyS || keys.ArrowDown) ? 1 : 0;
+  const f = (ctrl.f || keys.KeyF) ? 1 : 0;
+  if (!aimActive) {
     if (l && !r) aim = Math.PI;
     else if (r && !l) aim = 0;
   }
-  if (mouseAim && !aimPadActive) {
-    const cx = me.x + PW / 2 - camera.x, cy = me.y + PH / 2 - camera.y;
-    aim = Math.atan2(mouse.y - cy, mouse.x - cx);
-  }
-
   send({ type: "input", l, r, u, d, f, a: Number(aim.toFixed(2)) });
 }, 33);
 
 // ---------- Drawing ----------
-function drawSoldier(x, y, name, isMe, aimAngle, s, scale, jetOn) {
+function drawSoldier(x, y, name, isMe, ang, s, scale, jet) {
   const skin = SKINS[s.skin % SKINS.length];
   const helmet = HELMETS[s.helmet % HELMETS.length];
   const beard = BEARDS[s.beard % BEARDS.length];
-  const facing = Math.cos(aimAngle) >= 0 ? 1 : -1;
-
+  const facing = Math.cos(ang) >= 0 ? 1 : -1;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
@@ -397,61 +343,45 @@ function drawSoldier(x, y, name, isMe, aimAngle, s, scale, jetOn) {
     ctx.textAlign = "center";
     ctx.fillText(name, 0, -40);
   }
-
   ctx.save();
   ctx.scale(facing, 1);
   ctx.fillStyle = "#455a64"; ctx.strokeStyle = "#111"; ctx.lineWidth = 2.5;
   ctx.fillRect(-16, -8, 10, 24); ctx.strokeRect(-16, -8, 10, 24);
-  if (jetOn) {
-    ctx.fillStyle = "#ff9100";
-    ctx.beginPath(); ctx.moveTo(-15, 16); ctx.lineTo(-11, 28); ctx.lineTo(-7, 16); ctx.fill();
-  }
+  if (jet) { ctx.fillStyle = "#ff9100"; ctx.beginPath(); ctx.moveTo(-15, 16); ctx.lineTo(-11, 28); ctx.lineTo(-7, 16); ctx.fill(); }
   ctx.fillStyle = "#3b4d2b";
-  ctx.fillRect(-9, 14, 8, 12); ctx.strokeRect(-9, 14, 8, 12);
-  ctx.fillRect(1, 14, 8, 12); ctx.strokeRect(1, 14, 8, 12);
-  ctx.fillStyle = "#222"; ctx.fillRect(-10, 22, 10, 5); ctx.fillRect(1, 22, 10, 5);
+  ctx.fillRect(-9, 14, 8, 12); ctx.fillRect(1, 14, 8, 12);
   ctx.fillStyle = "#4f6838"; ctx.fillRect(-11, -10, 22, 25); ctx.strokeRect(-11, -10, 22, 25);
   ctx.fillStyle = skin; ctx.fillRect(-14, -32, 28, 25); ctx.strokeRect(-14, -32, 28, 25);
-  if (beard === "full") { ctx.fillStyle = "#4e342e"; ctx.fillRect(-14, -18, 28, 11); ctx.strokeRect(-14, -18, 28, 11); }
+  if (beard === "full") { ctx.fillStyle = "#4e342e"; ctx.fillRect(-14, -18, 28, 11); }
   else if (beard === "stubble") { ctx.fillStyle = "rgba(60,40,30,.35)"; ctx.fillRect(-12, -16, 24, 8); }
-  ctx.fillStyle = "#fff"; ctx.fillRect(-4, -15, 13, 5); ctx.strokeRect(-4, -15, 13, 5);
-  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(2, -21, 4, 3.5, 0, 0, Math.PI * 2); ctx.ellipse(10, -21, 3.5, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(2, -21, 4, 3.5, 0, 0, Math.PI * 2); ctx.ellipse(10, -21, 3.5, 3.5, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(3, -21, 1.6, 0, Math.PI * 2); ctx.arc(11, -21, 1.6, 0, Math.PI * 2); ctx.fill();
   if (helmet === "army") { ctx.fillStyle = "#3c5928"; ctx.beginPath(); ctx.arc(0, -25, 15.5, Math.PI, 0); ctx.lineTo(17, -23); ctx.lineTo(-16, -23); ctx.closePath(); ctx.fill(); ctx.stroke(); }
   else if (helmet === "beret") { ctx.fillStyle = "#2e7d32"; ctx.beginPath(); ctx.ellipse(-2, -31, 16, 6, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
-  else if (helmet === "visor") { ctx.fillStyle = "#263238"; ctx.beginPath(); ctx.arc(0, -25, 15.5, Math.PI, 0); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#ffb300"; ctx.fillRect(0, -24, 14, 6); ctx.strokeRect(0, -24, 14, 6); }
+  else if (helmet === "visor") { ctx.fillStyle = "#263238"; ctx.beginPath(); ctx.arc(0, -25, 15.5, Math.PI, 0); ctx.fill(); ctx.stroke(); }
   ctx.restore();
-
   ctx.save();
   ctx.translate(0, -4);
-  ctx.rotate(aimAngle);
+  ctx.rotate(ang);
   if (facing === -1) ctx.scale(1, -1);
   ctx.fillStyle = "#333"; ctx.strokeStyle = "#111"; ctx.lineWidth = 2.5;
   ctx.fillRect(4, -5, 32, 8); ctx.strokeRect(4, -5, 32, 8);
-  ctx.fillStyle = "#111"; ctx.fillRect(36, -3, 4, 4);
   ctx.restore();
   ctx.restore();
 }
 
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const myStyle = style;
-
   if (srv.state !== "playing") {
     const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
     g.addColorStop(0, "#cfd8c0"); g.addColorStop(1, "#8fa37e");
     ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#758a65";
-    const groundY = canvas.height - 150;
-    for (let x = 0; x < canvas.width; x += 140) {
-      ctx.beginPath(); ctx.moveTo(x, groundY); ctx.lineTo(x + 70, groundY - 130); ctx.lineTo(x + 140, groundY); ctx.fill();
-    }
-    ctx.fillStyle = "#5c4d3c"; ctx.fillRect(0, groundY, canvas.width, 150);
-    ctx.fillStyle = "#689f38"; ctx.fillRect(0, groundY, canvas.width, 16);
-    drawSoldier(canvas.width / 2, groundY - 56, "", true, 0, myStyle, 2.2, false);
+    const gy = canvas.height - 150;
+    ctx.fillStyle = "#5c4d3c"; ctx.fillRect(0, gy, canvas.width, 150);
+    ctx.fillStyle = "#689f38"; ctx.fillRect(0, gy, canvas.width, 16);
+    drawSoldier(canvas.width / 2, gy - 56, "", true, 0, style, 2.2, false);
     return;
   }
-
   ctx.fillStyle = "#7b8c6f"; ctx.fillRect(0, 0, canvas.width, canvas.height);
   const me = (srv.pl || []).find(p => p.i === srv.me);
   if (me) {
@@ -460,7 +390,6 @@ function draw() {
     camera.x = Math.max(0, Math.min(WORLD_W - canvas.width, camera.x + (tx - camera.x) * 0.15));
     camera.y = Math.max(0, Math.min(WORLD_H - canvas.height, camera.y + (ty - camera.y) * 0.15));
   }
-
   ctx.save();
   ctx.translate(-camera.x, -camera.y);
   ctx.strokeStyle = "#111"; ctx.lineWidth = 6; ctx.strokeRect(0, 0, WORLD_W, WORLD_H);
@@ -470,21 +399,18 @@ function draw() {
     ctx.strokeStyle = "#111"; ctx.lineWidth = 3; ctx.strokeRect(p.x, p.y, p.w, p.h);
     ctx.fillStyle = "#689f38"; ctx.fillRect(p.x, p.y, p.w, 8);
   });
-
   (srv.pl || []).forEach(p => {
     if (!p.a) return;
     const isMe = p.i === srv.me;
-    const s = isMe ? myStyle : { skin: p.i, helmet: p.i + 1, beard: p.i + 2 };
+    const s = isMe ? style : { skin: p.i, helmet: p.i + 1, beard: p.i + 2 };
     drawSoldier(p.x + PW / 2, p.y + PH / 2, p.n, isMe, p.g, s, 0.9, p.f < 95);
   });
-
   (srv.b || []).forEach(b => {
     ctx.fillStyle = "#ffee58"; ctx.strokeStyle = "#111"; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(b[0], b[1], 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   });
   ctx.restore();
 }
-
 function loop() { draw(); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 </script>
