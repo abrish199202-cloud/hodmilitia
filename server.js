@@ -34,7 +34,7 @@ let dbOk = false;
 
 // ---------- Game rules ----------
 const MAX_PLAYERS = 12;
-const MIN_PLAYERS = 2;
+const MIN_PLAYERS = 1;
 const LOBBY_SECONDS = 20;
 const RESULT_SECONDS = 12;
 let matchSeconds = Math.min(1800, Math.max(30, Number(process.env.MATCH_SECONDS) || 120));
