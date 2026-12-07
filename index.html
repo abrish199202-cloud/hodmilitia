@@ -3,344 +3,394 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>HodMilitia: 12-Player Arena</title>
-<script src="https://telegram.org"></script>
+<title>HodMilitia</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-  body { background: #1a1f16; font-family: 'Arial Black', Impact, sans-serif; overflow: hidden; color: #fff; touch-action: none; }
-  canvas { display: block; width: 100vw; height: 100vh; }
-  .screen { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body { background: #1a1f16; font-family: Arial, Helvetica, sans-serif; color: #fff; touch-action: none; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
   .hidden { display: none !important; }
+  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
   .interactive { pointer-events: auto; }
 
-  .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: linear-gradient(180deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0) 100%); gap: 6px; z-index: 5; }
-  .profile-box { display: flex; align-items: center; gap: 6px; background: #2c3527; border: 3px solid #111; border-radius: 8px; padding: 4px 10px; box-shadow: 0 3px 0 #111; font-size: 12px; }
-  .rank-badge { background: #e6a822; color: #111; padding: 2px 6px; border-radius: 4px; border: 2px solid #111; font-size: 10px; }
-  .wallet-pill { display: flex; align-items: center; gap: 6px; background: #2c3527; border: 3px solid #111; border-radius: 8px; padding: 4px 10px; box-shadow: 0 3px 0 #111; font-size: 13px; color: #ffd026; }
-  .admin-btn { background: #d32f2f; color: #fff; border: 2px solid #111; border-radius: 6px; padding: 4px 8px; font-size: 11px; cursor: pointer; font-weight: bold; }
-
-  .lobby-center { text-align: center; margin-top: 2px; }
-  .lobby-title { font-size: 26px; letter-spacing: 1px; text-shadow: 3px 3px 0 #111, -2px -2px 0 #111; color: #e8edd8; }
-  .lobby-status { display: inline-block; margin-top: 4px; background: rgba(20,25,18,0.88); border: 2px solid #111; border-radius: 8px; padding: 4px 12px; font-size: 12px; color: #a5d6a7; font-family: Arial, sans-serif; font-weight: bold; }
-
+  /* Lobby */
+  .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; gap: 6px; background: linear-gradient(180deg, rgba(0,0,0,.85), rgba(0,0,0,0)); }
+  .box { background: #2c3527; border: 3px solid #111; border-radius: 8px; padding: 4px 10px; box-shadow: 0 3px 0 #111; font-size: 12px; }
+  .wallet { color: #ffd026; font-weight: bold; }
+  .host-btn { background: #d32f2f; color: #fff; border: 2px solid #111; border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: bold; cursor: pointer; }
+  .lobby-center { text-align: center; margin-top: 4px; }
+  .lobby-title { font-size: 26px; font-weight: bold; text-shadow: 3px 3px 0 #111; color: #e8edd8; letter-spacing: 1px; }
+  .status { display: inline-block; margin-top: 6px; background: rgba(20,25,18,.88); border: 2px solid #111; border-radius: 8px; padding: 4px 12px; font-size: 12px; color: #a5d6a7; font-weight: bold; }
   .lobby-bottom { display: flex; justify-content: space-between; align-items: flex-end; padding: 12px; gap: 10px; flex-wrap: wrap; }
-  .custom-panel { background: rgba(34, 42, 30, 0.94); border: 3px solid #111; border-radius: 10px; padding: 8px 10px; box-shadow: 0 4px 0 #111; display: flex; flex-direction: column; gap: 5px; width: 185px; }
-  .custom-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
-  .btn-small { background: #4b5d42; color: #fff; border: 2px solid #111; border-radius: 6px; padding: 3px 8px; cursor: pointer; font-weight: bold; font-size: 10px; }
-
+  .style-panel { background: rgba(34,42,30,.94); border: 3px solid #111; border-radius: 10px; padding: 8px 10px; width: 180px; font-size: 11px; box-shadow: 0 4px 0 #111; }
+  .style-row { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; }
+  .small-btn { background: #4b5d42; color: #fff; border: 2px solid #111; border-radius: 6px; padding: 3px 8px; font-size: 10px; font-weight: bold; cursor: pointer; }
   .join-box { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: 1; min-width: 180px; }
-  .roster-chips { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; max-width: 340px; }
-  .chip { background: rgba(20,25,18,0.85); border: 2px solid #111; border-radius: 6px; padding: 2px 7px; font-size: 11px; font-family: Arial, sans-serif; color: #fff; }
-  .battle-btn { background: linear-gradient(180deg, #ffe033 0%, #f5a600 100%); color: #111; border: 4px solid #111; border-radius: 12px; padding: 10px 20px; font-size: 17px; font-family: 'Arial Black', sans-serif; cursor: pointer; box-shadow: 0 5px 0 #111; text-align: center; width: 100%; max-width: 280px; }
-  .battle-btn.joined { background: linear-gradient(180deg, #ef5350 0%, #c62828 100%); color: #fff; }
-  .battle-cost { display: block; font-size: 10px; font-family: Arial, sans-serif; font-weight: bold; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; max-width: 340px; }
+  .chip { background: rgba(20,25,18,.85); border: 2px solid #111; border-radius: 6px; padding: 2px 7px; font-size: 11px; }
+  .join-btn { background: linear-gradient(180deg, #ffe033, #f5a600); color: #111; border: 4px solid #111; border-radius: 12px; padding: 10px 20px; font-size: 17px; font-weight: bold; box-shadow: 0 5px 0 #111; width: 100%; max-width: 280px; cursor: pointer; }
+  .join-btn.joined { background: linear-gradient(180deg, #ef5350, #c62828); color: #fff; }
+  .join-btn small { display: block; font-size: 10px; font-weight: normal; margin-top: 2px; }
 
+  /* HUD */
   .hud-top { display: flex; justify-content: space-between; align-items: flex-start; padding: 8px 10px; gap: 6px; }
-  .bars-box { background: rgba(20, 25, 18, 0.85); border: 3px solid #111; border-radius: 8px; padding: 5px; width: 130px; }
-  .bar-track { width: 100%; height: 10px; background: #222; border: 2px solid #111; border-radius: 4px; overflow: hidden; margin-bottom: 4px; }
-  .bar-health { height: 100%; background: #c639c6; width: 100%; }
-  .bar-jet { height: 100%; background: #2979ff; width: 100%; }
-  .match-info { text-align: center; background: rgba(20, 25, 18, 0.85); border: 3px solid #111; border-radius: 8px; padding: 4px 10px; }
-  .timer { font-size: 15px; color: #fff; }
-  .alive-count { font-size: 10px; color: #ffd026; }
-  .weapon-box { background: rgba(20, 25, 18, 0.85); border: 3px solid #111; border-radius: 8px; padding: 5px 8px; text-align: right; font-size: 11px; }
+  .bars { width: 130px; padding: 6px; }
+  .track { height: 10px; background: #222; border: 2px solid #111; border-radius: 4px; overflow: hidden; margin-bottom: 4px; }
+  .track:last-child { margin-bottom: 0; }
+  .fill-hp { height: 100%; background: #c639c6; width: 100%; }
+  .fill-jet { height: 100%; background: #2979ff; width: 100%; }
+  .info { text-align: center; padding: 4px 10px; }
+  .timer { font-size: 16px; font-weight: bold; }
+  .kd { font-size: 11px; color: #ffd026; }
+  .weapon { text-align: right; font-size: 11px; padding: 5px 8px; }
 
-  .modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.82); display: flex; justify-content: center; align-items: center; pointer-events: auto; z-index: 20; }
-  .modal-card { background: #2c3527; border: 4px solid #111; border-radius: 14px; padding: 18px 22px; text-align: center; box-shadow: 0 8px 0 #111; max-width: 380px; width: 92%; max-height: 85vh; overflow-y: auto; }
-  .modal-card h2 { font-size: 20px; color: #ffd026; text-shadow: 2px 2px 0 #111; margin-bottom: 8px; }
-  .modal-card p, .modal-card div { font-family: Arial, sans-serif; font-size: 13px; line-height: 1.4; }
-  .admin-input { width: 100%; padding: 7px; margin: 5px 0; border-radius: 6px; border: 2px solid #111; font-size: 13px; }
-  .toast { position: absolute; top: 55px; left: 50%; transform: translateX(-50%); background: #d32f2f; border: 2px solid #111; padding: 6px 14px; border-radius: 8px; font-size: 12px; font-family: Arial, sans-serif; font-weight: bold; z-index: 30; }
+  .hud-bottom { display: flex; justify-content: space-between; align-items: flex-end; padding: 10px; gap: 10px; }
+  .dpad { display: grid; grid-template-columns: 74px 74px 74px; grid-template-rows: 74px 74px; gap: 6px; }
+  .btn { background: rgba(40,50,35,.85); border: 3px solid #111; border-radius: 14px; color: #fff; font-size: 14px; font-weight: bold; box-shadow: 0 4px 0 #111; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: pointer; }
+  .btn.down { background: rgba(120,160,90,.95); transform: translateY(2px); box-shadow: 0 2px 0 #111; }
+  .b-up { grid-column: 2; grid-row: 1; }
+  .b-left { grid-column: 1; grid-row: 2; }
+  .b-down { grid-column: 2; grid-row: 2; }
+  .b-right { grid-column: 3; grid-row: 2; }
+  .b-jump { grid-column: 3; grid-row: 1; }
+  .right-controls { display: flex; align-items: flex-end; gap: 12px; }
+  .aim-pad { width: 110px; height: 110px; border-radius: 50%; background: rgba(20,25,18,.6); border: 3px solid #111; position: relative; touch-action: none; }
+  .aim-knob { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.55); border: 2px solid #111; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+  .aim-label { position: absolute; bottom: -18px; width: 100%; text-align: center; font-size: 10px; color: #ddd; }
+  .b-fire { width: 96px; height: 96px; border-radius: 50%; background: rgba(198,40,40,.9); font-size: 16px; }
+  .b-fire.down { background: rgba(255,80,80,1); }
+
+  /* Modals */
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.8); display: flex; justify-content: center; align-items: center; z-index: 20; }
+  .card { background: #2c3527; border: 4px solid #111; border-radius: 14px; padding: 18px; text-align: center; max-width: 380px; width: 92%; max-height: 85vh; overflow-y: auto; box-shadow: 0 8px 0 #111; font-size: 13px; line-height: 1.4; }
+  .card h2 { color: #ffd026; font-size: 20px; margin-bottom: 8px; }
+  .card input { width: 100%; padding: 7px; margin: 5px 0; border-radius: 6px; border: 2px solid #111; font-size: 13px; }
+  .roster-row { text-align: left; padding: 4px 0; border-bottom: 1px solid #444; cursor: pointer; }
+  .toast { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); background: #d32f2f; border: 2px solid #111; padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: bold; z-index: 30; white-space: nowrap; }
 </style>
 </head>
 <body>
-<canvas id="gameCanvas"></canvas>
-<div id="toastBox" class="toast hidden"></div>
+<canvas id="game"></canvas>
+<div id="toast" class="toast hidden"></div>
 
-<div id="lobbyScreen" class="screen">
+<!-- LOBBY -->
+<div id="lobby" class="screen">
   <div>
     <div class="top-bar interactive">
-      <div class="profile-box"><span class="rank-badge">12P</span><span id="playerNameDisplay">COMMANDER</span></div>
+      <div class="box" id="playerName">COMMANDER</div>
       <div style="display:flex; gap:6px; align-items:center;">
-        <button id="adminOpenBtn" class="admin-btn hidden" onclick="toggleAdmin(true)">HOST</button>
-        <div class="wallet-pill"><span id="balanceDisplay">0</span> Demo Birr</div>
+        <button id="hostOpen" class="host-btn hidden">HOST</button>
+        <div class="box wallet"><span id="balance">0</span> Demo Birr</div>
       </div>
     </div>
     <div class="lobby-center">
       <div class="lobby-title">HODMILITIA</div>
-      <div id="lobbyStatusText" class="lobby-status">Connecting to server...</div>
+      <div id="lobbyStatus" class="status">Connecting...</div>
     </div>
   </div>
-
   <div class="lobby-bottom interactive">
-    <div class="custom-panel">
-      <div style="color:#ffd026; font-size:11px; border-bottom:2px solid #111; padding-bottom:3px;">SOLDIER STYLE</div>
-      <div class="custom-row"><span>Skin</span><button class="btn-small" onclick="cycleSkin()">Change</button></div>
-      <div class="custom-row"><span>Helmet</span><button class="btn-small" onclick="cycleHelmet()">Change</button></div>
-      <div class="custom-row"><span>Beard</span><button class="btn-small" onclick="cycleBeard()">Change</button></div>
+    <div class="style-panel">
+      <div style="color:#ffd026; border-bottom:2px solid #111; padding-bottom:3px;">SOLDIER STYLE</div>
+      <div class="style-row"><span>Skin</span><button class="small-btn" id="cycSkin">Change</button></div>
+      <div class="style-row"><span>Helmet</span><button class="small-btn" id="cycHelmet">Change</button></div>
+      <div class="style-row"><span>Beard</span><button class="small-btn" id="cycBeard">Change</button></div>
     </div>
-
     <div class="join-box">
-      <div id="rosterChips" class="roster-chips"></div>
-      <button id="joinBtn" class="battle-btn" onclick="toggleJoin()">
-        JOIN MATCH (0/12)
-        <span id="joinSubText" class="battle-cost">Stake: 10 Demo Birr • Prize: 0</span>
-      </button>
+      <div id="chips" class="chips"></div>
+      <button id="joinBtn" class="join-btn">JOIN MATCH<small id="joinSub"></small></button>
     </div>
   </div>
 </div>
 
-<div id="hudScreen" class="screen hidden">
+<!-- MATCH HUD -->
+<div id="hud" class="screen hidden">
   <div class="hud-top">
-    <div class="bars-box">
-      <div class="bar-track"><div id="hpBar" class="bar-health"></div></div>
-      <div class="bar-track" style="margin-bottom:0;"><div id="jetBar" class="bar-jet"></div></div>
+    <div class="box bars">
+      <div class="track"><div id="hpBar" class="fill-hp"></div></div>
+      <div class="track"><div id="jetBar" class="fill-jet"></div></div>
     </div>
-    <div class="match-info">
-      <div id="timerText" class="timer">02:00</div>
-      <div id="aliveText" class="alive-count">KILLS: 0 • DEATHS: 0</div>
+    <div class="box info">
+      <div id="timer" class="timer">02:00</div>
+      <div id="kd" class="kd">KILLS: 0 • DEATHS: 0</div>
     </div>
-    <div class="weapon-box">
+    <div class="box weapon">
       <div style="color:#ffd026;">ASSAULT RIFLE</div>
-      <div id="ammoText">AMMO: 30</div>
+      <div id="ammo">AMMO: 30</div>
+    </div>
+  </div>
+  <div class="hud-bottom">
+    <div class="dpad interactive">
+      <div class="btn b-up" id="bUp">JUMP</div>
+      <div class="btn b-left" id="bLeft">◀</div>
+      <div class="btn b-down" id="bDown">▼</div>
+      <div class="btn b-right" id="bRight">▶</div>
+      <div class="btn b-jump" id="bJump">JET</div>
+    </div>
+    <div class="right-controls interactive">
+      <div class="aim-pad" id="aimPad">
+        <div class="aim-knob" id="aimKnob"></div>
+        <div class="aim-label">AIM</div>
+      </div>
+      <div class="btn b-fire" id="bFire">FIRE</div>
     </div>
   </div>
 </div>
 
-<div id="resultModal" class="modal-backdrop hidden">
-  <div class="modal-card">
-    <h2 id="resTitle">MATCH RESULTS</h2>
-    <div id="resBody" style="margin-bottom:12px;"></div>
-    <div id="resCountdown" style="color:#a5d6a7; font-weight:bold;">Next lobby in 12s...</div>
+<!-- RESULTS -->
+<div id="result" class="modal hidden">
+  <div class="card">
+    <h2>MATCH RESULTS</h2>
+    <div id="resultBody" style="margin-bottom:12px;"></div>
+    <div id="resultCountdown" style="color:#a5d6a7; font-weight:bold;"></div>
   </div>
 </div>
 
-<div id="adminModal" class="modal-backdrop hidden">
-  <div class="modal-card">
-    <h2>HOST DEMO PANEL</h2>
-    <div id="adminStats" style="margin-bottom:8px; color:#ffd026;"></div>
-    <input id="admTarget" class="admin-input" placeholder="Player Telegram ID">
-    <input id="admAmount" class="admin-input" type="number" placeholder="Demo Birr amount (e.g. 500)">
-    <button class="battle-btn" style="font-size:13px; padding:8px;" onclick="sendDeposit()">ADD DEMO BIRR</button>
-    <div id="adminRoster" style="margin-top:10px; text-align:left; max-height:140px; overflow-y:auto;"></div>
-    <button class="btn-small" style="margin-top:10px; padding:6px 14px;" onclick="toggleAdmin(false)">CLOSE</button>
+<!-- HOST PANEL -->
+<div id="hostModal" class="modal hidden">
+  <div class="card">
+    <h2>HOST PANEL</h2>
+    <div id="hostStats" style="color:#ffd026; margin-bottom:8px;"></div>
+    <input id="hostTarget" placeholder="Player Telegram ID">
+    <input id="hostAmount" type="number" placeholder="Demo Birr amount (e.g. 500)">
+    <button class="join-btn" style="font-size:13px; padding:8px;" id="hostAdd">ADD DEMO BIRR</button>
+    <div id="hostRoster" style="margin-top:10px; text-align:left; max-height:140px; overflow-y:auto;"></div>
+    <button class="small-btn" style="margin-top:10px; padding:6px 14px;" id="hostClose">CLOSE</button>
   </div>
 </div>
+
 <script>
+// ---------- Telegram and canvas setup ----------
 const tg = window.Telegram && window.Telegram.WebApp;
 let initData = "";
 if (tg) {
   tg.ready();
   tg.expand();
   initData = tg.initData || "";
-  if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) {
-    document.getElementById("playerNameDisplay").innerText = tg.initDataUnsafe.user.first_name.toUpperCase();
-  }
+  const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (u && u.first_name) document.getElementById("playerName").innerText = u.first_name.toUpperCase();
 }
 
-const canvas = document.getElementById("gameCanvas");
+const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
 window.addEventListener("resize", resize);
 resize();
 
+const $ = (id) => document.getElementById(id);
 const WORLD_W = 1600, WORLD_H = 800, PW = 24, PH = 40;
 const PLATS = [
-  { x: 0, y: 760, w: 1600, h: 40 },
-  { x: 200, y: 600, w: 300, h: 16 },
-  { x: 650, y: 520, w: 300, h: 16 },
-  { x: 1100, y: 600, w: 300, h: 16 },
-  { x: 400, y: 400, w: 250, h: 16 },
-  { x: 950, y: 400, w: 250, h: 16 },
-  { x: 100, y: 250, w: 250, h: 16 },
-  { x: 1250, y: 250, w: 250, h: 16 },
-  { x: 675, y: 260, w: 250, h: 16 }
+  { x: 0, y: 760, w: 1600, h: 40 }, { x: 200, y: 600, w: 300, h: 16 },
+  { x: 650, y: 520, w: 300, h: 16 }, { x: 1100, y: 600, w: 300, h: 16 },
+  { x: 400, y: 400, w: 250, h: 16 }, { x: 950, y: 400, w: 250, h: 16 },
+  { x: 100, y: 250, w: 250, h: 16 }, { x: 1250, y: 250, w: 250, h: 16 },
+  { x: 675, y: 260, w: 250, h: 16 },
 ];
 
-const skins = ["#f1c27d", "#c68642", "#8d5524", "#ffdbac"];
-const helmets = ["army", "beret", "visor", "none"];
-const beards = ["full", "stubble", "none"];
-let myStyle = { skinIdx: 0, helmetIdx: 0, beardIdx: 0 };
-function cycleSkin() { myStyle.skinIdx = (myStyle.skinIdx + 1) % skins.length; }
-function cycleHelmet() { myStyle.helmetIdx = (myStyle.helmetIdx + 1) % helmets.length; }
-function cycleBeard() { myStyle.beardIdx = (myStyle.beardIdx + 1) % beards.length; }
+// ---------- Soldier style (lobby choice) ----------
+const SKINS = ["#f1c27d", "#c68642", "#8d5524", "#ffdbac"];
+const HELMETS = ["army", "beret", "visor", "none"];
+const BEARDS = ["full", "stubble", "none"];
+const style = { skin: 0, helmet: 0, beard: 0 };
+$("cycSkin").onclick = () => style.skin = (style.skin + 1) % SKINS.length;
+$("cycHelmet").onclick = () => style.helmet = (style.helmet + 1) % HELMETS.length;
+$("cycBeard").onclick = () => style.beard = (style.beard + 1) % BEARDS.length;
 
-let srv = {
-  state: "lobby", countdown: 20, timeLeft: 120, lobby: new Array(), inLobby: false,
-  me: -1, pl: new Array(), b: new Array(), result: null,
-  balance: 0, stake: 10, prize: 0, maxPlayers: 12, minPlayers: 2, isAdmin: false
-};
+// ---------- Server state ----------
+let srv = { state: "lobby", countdown: 20, timeLeft: 120, lobby: [], inLobby: false, me: -1,
+  pl: [], b: [], result: null, balance: 0, stake: 10, prize: 0, maxPlayers: 12, minPlayers: 2, isAdmin: false };
 let camera = { x: 0, y: 0 };
+let ws = null;
 
-function showToast(msg) {
-  const el = document.getElementById("toastBox");
-  el.innerText = msg;
-  el.classList.remove("hidden");
-  setTimeout(() => el.classList.add("hidden"), 3000);
+function toast(msg) {
+  const t = $("toast");
+  t.innerText = msg;
+  t.classList.remove("hidden");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.add("hidden"), 3000);
 }
- let ws;
-function connectWS() {
-  ws = new WebSocket("wss://https://onrender.com");
-  ws.onopen = () => {
-    ws.send(JSON.stringify({ type: "auth", initData: initData || "" }));
-  };
+
+function connect() {
+  ws = new WebSocket((location.protocol === "https:" ? "wss" : "ws") + "://" + location.host);
+  ws.onopen = () => ws.send(JSON.stringify({ type: "auth", initData: initData }));
   ws.onmessage = (ev) => {
     let d;
     try { d = JSON.parse(ev.data); } catch (e) { return; }
-    if (d.type === "state") {
-      srv = d;
-      updateUI();
-    } else if (d.type === "nofunds") {
-      showToast("Not enough Demo Birr! Use /deposit in the bot.");
-    } else if (d.type === "full") {
-      showToast("Room is full (12/12 players)!");
-    } else if (d.type === "busy") {
-      showToast("Round already in progress! Wait for next lobby.");
-    }
+    if (d.type === "state") { srv = d; updateUI(); }
+    else if (d.type === "denied" || d.type === "blocked") toast(d.reason || "Access denied");
+    else if (d.type === "nofunds") toast("Not enough Demo Birr. Use /deposit in the bot.");
+    else if (d.type === "full") toast("Room is full (12/12).");
+    else if (d.type === "busy") toast("Match in progress. Wait for the next lobby.");
+    else if (d.type === "notadmin") toast("Only the host can do that.");
+    else if (d.type === "badamount") toast("Check the player ID and amount.");
+    else if (d.type === "badtime") toast("Match time must be 30 to 1800 seconds.");
+    else if (d.type === "timeset") toast("Match time saved: " + d.seconds + "s");
   };
-  ws.onclose = () => setTimeout(connectWS, 2000);
+  ws.onclose = () => setTimeout(connect, 2000);
 }
-connectWS();
+connect();
 
-function toggleJoin() {
-  if (!ws || ws.readyState !== 1) return;
-  ws.send(JSON.stringify({ type: srv.inLobby ? "leave" : "join" }));
-}
+function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
 
-function toggleAdmin(show) {
-  document.getElementById("adminModal").classList.toggle("hidden", !show);
-}
-function sendDeposit() {
-  const target = document.getElementById("admTarget").value.trim();
-  const amount = Number(document.getElementById("admAmount").value);
-  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: "deposit", target, amount }));
-}
+// ---------- Lobby ----------
+$("joinBtn").onclick = () => send({ type: srv.inLobby ? "leave" : "join" });
 
 function updateUI() {
-  document.getElementById("balanceDisplay").innerText = srv.balance;
+  $("balance").innerText = srv.balance;
+  $("hostOpen").classList.toggle("hidden", !srv.isAdmin);
   if (srv.isAdmin) {
-    document.getElementById("adminOpenBtn").classList.remove("hidden");
-    document.getElementById("adminStats").innerText = `Online: ${srv.onlineCount || 0} • House Demo Total: ${srv.houseTotal || 0}`;
-    if (srv.roster) {
-      document.getElementById("adminRoster").innerHTML = srv.roster.map(r =>
-        `<div style="padding:3px 0; border-bottom:1px solid #444; cursor:pointer;" onclick="document.getElementById('admTarget').value='${r.id}'">${r.online ? "🟢" : "⚪"} <b>${r.name}</b> (${r.id}): ${r.balance} Birr</div>`
-      ).join("");
-    }
+    $("hostStats").innerText = "Online: " + (srv.onlineCount || 0) + " • House total: " + (srv.houseTotal || 0);
+    $("hostRoster").innerHTML = (srv.roster || []).map(r =>
+      `<div class="roster-row" data-id="${r.id}">${r.online ? "🟢" : "⚪"} <b>${r.name}</b> (${r.id}): ${r.balance} Birr</div>`
+    ).join("");
   }
-
-  document.getElementById("lobbyScreen").classList.toggle("hidden", srv.state !== "lobby");
-  document.getElementById("hudScreen").classList.toggle("hidden", srv.state !== "playing");
-  document.getElementById("resultModal").classList.toggle("hidden", srv.state !== "result");
+  $("lobby").classList.toggle("hidden", srv.state !== "lobby");
+  $("hud").classList.toggle("hidden", srv.state !== "playing");
+  $("result").classList.toggle("hidden", srv.state !== "result");
 
   if (srv.state === "lobby") {
-    const count = (srv.lobby || new Array()).length;
-    const status = count >= srv.minPlayers
-      ? `Starting in ${srv.countdown}s (${count}/${srv.maxPlayers} Ready)`
-      : `Waiting for players (${count}/${srv.maxPlayers}) • Need ${srv.minPlayers}+`;
-    document.getElementById("lobbyStatusText").innerText = status;
-
-    const btn = document.getElementById("joinBtn");
-    btn.classList.toggle("joined", !!srv.inLobby);
-    btn.innerHTML = `${srv.inLobby ? "LEAVE QUEUE" : "JOIN MATCH"} (${count}/${srv.maxPlayers})<span class="battle-cost">Stake: ${srv.stake} Demo Birr • Prize Pool: ${srv.prize}</span>`;
-
-    document.getElementById("rosterChips").innerHTML = (srv.lobby || new Array()).map(n => `<span class="chip">🪖 ${n}</span>`).join("");
+    const count = (srv.lobby || []).length;
+    $("lobbyStatus").innerText = count >= srv.minPlayers
+      ? "Starting in " + srv.countdown + "s (" + count + "/" + srv.maxPlayers + " ready)"
+      : "Waiting for players (" + count + "/" + srv.maxPlayers + ") • need " + srv.minPlayers + "+";
+    $("joinBtn").classList.toggle("joined", !!srv.inLobby);
+    $("joinBtn").innerHTML = (srv.inLobby ? "LEAVE QUEUE" : "JOIN MATCH") + " (" + count + "/" + srv.maxPlayers + ")" +
+      "<small>Stake: " + srv.stake + " Demo Birr • Prize pool: " + srv.prize + "</small>";
+    $("chips").innerHTML = (srv.lobby || []).map(n => `<span class="chip">🪖 ${n}</span>`).join("");
   } else if (srv.state === "playing") {
-    const me = (srv.pl || new Array()).find(p => p.i === srv.me);
+    const me = (srv.pl || []).find(p => p.i === srv.me);
     if (me) {
-      document.getElementById("hpBar").style.width = `${me.h}%`;
-      document.getElementById("jetBar").style.width = `${me.f}%`;
-      document.getElementById("aliveText").innerText = `KILLS: ${me.k} • DEATHS: ${me.d}`;
-      document.getElementById("ammoText").innerText = `AMMO: ${me.am}`;
+      $("hpBar").style.width = me.h + "%";
+      $("jetBar").style.width = me.f + "%";
+      $("kd").innerText = "KILLS: " + me.k + " • DEATHS: " + me.d;
+      $("ammo").innerText = "AMMO: " + me.am;
     }
-    const mins = String(Math.floor(srv.timeLeft / 60)).padStart(2, "0");
-    const secs = String(Math.floor(srv.timeLeft % 60)).padStart(2, "0");
-    document.getElementById("timerText").innerText = `${mins}:${secs}`;
+    const t = Math.max(0, srv.timeLeft);
+    $("timer").innerText = String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
   } else if (srv.state === "result" && srv.result) {
-    document.getElementById("resCountdown").innerText = `Returning to lobby in ${srv.countdown}s...`;
-    const rows = (srv.result.board || new Array()).map((r, idx) =>
-      `<div style="padding:4px; border-bottom:1px solid #444;">#${idx + 1} <b>${r.name}</b> — ${r.kills} Kills / ${r.deaths} Deaths ${r.won ? `<b style="color:#ffd026;">(+${r.won} Demo Birr)</b>` : ""}</div>`
+    $("resultCountdown").innerText = "Back to lobby in " + srv.countdown + "s...";
+    const rows = (srv.result.ranked || []).map((r, i) =>
+      `<div style="padding:4px; border-bottom:1px solid #444;">#${i + 1} <b>${r.n}</b> — ${r.k} kills / ${r.d} deaths ${r.w ? '<b style="color:#ffd026;">(winner)</b>' : ""}</div>`
     ).join("");
-    document.getElementById("resBody").innerHTML = rows || "Round finished!";
+    const prize = srv.result.refund
+      ? "<div>No winner. Entries refunded.</div>"
+      : `<div style="margin-top:6px; color:#ffd026;"><b>Prize: ${srv.result.prize} Birr per winner</b></div>`;
+    $("resultBody").innerHTML = (rows || "Round finished!") + prize;
   }
 }
-const keys = {};
-const mouse = { x: canvas.width / 2, y: canvas.height / 2, down: false };
-window.addEventListener("keydown", e => keys[e.code] = true);
-window.addEventListener("keyup", e => keys[e.code] = false);
-window.addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
-window.addEventListener("mousedown", () => mouse.down = true);
-window.addEventListener("mouseup", () => mouse.down = false);
 
-let leftStick = { active: false, id: null, startX: 0, startY: 0, dx: 0, dy: 0 };
-let rightStick = { active: false, id: null, startX: 0, startY: 0, dx: 0, dy: 0 };
-
-canvas.addEventListener("touchstart", e => {
-  if (srv.state !== "playing") return;
-  for (let t of e.changedTouches) {
-    if (t.clientX < canvas.width / 2 && !leftStick.active) leftStick = { active: true, id: t.identifier, startX: t.clientX, startY: t.clientY, dx: 0, dy: 0 };
-    else if (t.clientX >= canvas.width / 2 && !rightStick.active) rightStick = { active: true, id: t.identifier, startX: t.clientX, startY: t.clientY, dx: 0, dy: 0 };
-  }
-}, { passive: false });
-
-canvas.addEventListener("touchmove", e => {
-  if (srv.state !== "playing") return;
-  e.preventDefault();
-  for (let t of e.changedTouches) {
-    if (leftStick.active && t.identifier === leftStick.id) {
-      leftStick.dx = Math.max(-50, Math.min(50, t.clientX - leftStick.startX));
-      leftStick.dy = Math.max(-50, Math.min(50, t.clientY - leftStick.startY));
-    }
-    if (rightStick.active && t.identifier === rightStick.id) {
-      rightStick.dx = Math.max(-50, Math.min(50, t.clientX - rightStick.startX));
-      rightStick.dy = Math.max(-50, Math.min(50, t.clientY - rightStick.startY));
-    }
-  }
-}, { passive: false });
-
-canvas.addEventListener("touchend", e => {
-  for (let t of e.changedTouches) {
-    if (leftStick.active && t.identifier === leftStick.id) leftStick.active = false;
-    if (rightStick.active && t.identifier === rightStick.id) rightStick.active = false;
-  }
+// ---------- Host panel ----------
+$("hostOpen").onclick = () => $("hostModal").classList.remove("hidden");
+$("hostClose").onclick = () => $("hostModal").classList.add("hidden");
+$("hostAdd").onclick = () => send({ type: "deposit", target: $("hostTarget").value.trim(), amount: Number($("hostAmount").value) });
+$("hostRoster").addEventListener("click", (e) => {
+  const row = e.target.closest(".roster-row");
+  if (row) $("hostTarget").value = row.getAttribute("data-id");
 });
 
-let lastAim = 0;
+// ---------- Controls ----------
+const ctrl = { l: 0, r: 0, u: 0, d: 0, f: 0 };
+const keys = {};
+let aim = 0;            // aim angle in radians (0 = right, PI = left)
+let aimPadActive = false;
+let mouseAim = false;   // desktop: aim follows the mouse
+let mouseFire = 0;
+const mouse = { x: 0, y: 0 };
+
+function holdButton(el, key) {
+  const down = (e) => { e.preventDefault(); ctrl[key] = 1; el.classList.add("down"); };
+  const up = (e) => { if (e) e.preventDefault(); ctrl[key] = 0; el.classList.remove("down"); };
+  el.addEventListener("pointerdown", down);
+  el.addEventListener("pointerup", up);
+  el.addEventListener("pointercancel", up);
+  el.addEventListener("pointerleave", up);
+  el.addEventListener("contextmenu", (e) => e.preventDefault());
+}
+holdButton($("bLeft"), "l");
+holdButton($("bRight"), "r");
+holdButton($("bUp"), "u");
+holdButton($("bJump"), "u");
+holdButton($("bDown"), "d");
+holdButton($("bFire"), "f");
+
+// Aim pad: drag to set the direction, FIRE shoots that way
+const aimPad = $("aimPad");
+const aimKnob = $("aimKnob");
+function setAimFromEvent(e) {
+  const r = aimPad.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const dx = e.clientX - cx, dy = e.clientY - cy;
+  const max = r.width / 2 - 20;
+  const dist = Math.hypot(dx, dy);
+  if (dist > 6) aim = Math.atan2(dy, dx);
+  const k = Math.min(dist, max);
+  const ang = Math.atan2(dy, dx) || 0;
+  aimKnob.style.left = (r.width / 2 + Math.cos(ang) * k) + "px";
+  aimKnob.style.top = (r.height / 2 + Math.sin(ang) * k) + "px";
+}
+aimPad.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  aimPad.setPointerCapture(e.pointerId);
+  aimPadActive = true;
+  setAimFromEvent(e);
+});
+aimPad.addEventListener("pointermove", (e) => { if (aimPadActive) setAimFromEvent(e); });
+const endAim = () => {
+  aimPadActive = false;
+  aimKnob.style.left = "50%";
+  aimKnob.style.top = "50%";
+};
+aimPad.addEventListener("pointerup", endAim);
+aimPad.addEventListener("pointercancel", endAim);
+
+// Keyboard
+window.addEventListener("keydown", (e) => { keys[e.code] = true; });
+window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+// Desktop mouse: aim toward the cursor, left click fires
+canvas.addEventListener("mousemove", (e) => {
+  mouse.x = e.clientX; mouse.y = e.clientY;
+  if (!aimPadActive) mouseAim = true;
+});
+canvas.addEventListener("mousedown", () => { mouseFire = 1; });
+window.addEventListener("mouseup", () => { mouseFire = 0; });
+canvas.addEventListener("touchstart", () => { mouseAim = false; }, { passive: true });
+
+// Send inputs about 30 times a second
 setInterval(() => {
   if (srv.state !== "playing" || !ws || ws.readyState !== 1) return;
-  const me = (srv.pl || new Array()).find(p => p.i === srv.me);
+  const me = (srv.pl || []).find(p => p.i === srv.me);
   if (!me) return;
 
-  let l = (keys["KeyA"] || keys["ArrowLeft"]) ? 1 : 0;
-  let r = (keys["KeyD"] || keys["ArrowRight"]) ? 1 : 0;
-  let u = (keys["KeyW"] || keys["ArrowUp"] || keys["Space"]) ? 1 : 0;
-  let f = mouse.down ? 1 : 0;
+  const l = ctrl.l || keys.KeyA || keys.ArrowLeft ? 1 : 0;
+  const r = ctrl.r || keys.KeyD || keys.ArrowRight ? 1 : 0;
+  const u = ctrl.u || keys.KeyW || keys.ArrowUp || keys.Space ? 1 : 0;
+  const d = ctrl.d || keys.KeyS || keys.ArrowDown ? 1 : 0;
+  const f = ctrl.f || mouseFire || keys.KeyF ? 1 : 0;
 
-  if (leftStick.active) {
-    if (leftStick.dx < -12) l = 1;
-    if (leftStick.dx > 12) r = 1;
-    if (leftStick.dy < -12) u = 1;
+  // Keep facing the way you walk when not aiming manually
+  if (!aimPadActive && !mouseAim) {
+    if (l && !r) aim = Math.PI;
+    else if (r && !l) aim = 0;
   }
-  if (rightStick.active && (Math.abs(rightStick.dx) > 8 || Math.abs(rightStick.dy) > 8)) {
-    lastAim = Math.atan2(rightStick.dy, rightStick.dx);
-    f = 1;
-  } else if (!rightStick.active && mouse.down) {
-    const cx = me.x + PW / 2, cy = me.y + PH / 2;
-    lastAim = Math.atan2(mouse.y + camera.y - cy, mouse.x + camera.x - cx);
+  if (mouseAim && !aimPadActive) {
+    const cx = me.x + PW / 2 - camera.x, cy = me.y + PH / 2 - camera.y;
+    aim = Math.atan2(mouse.y - cy, mouse.x - cx);
   }
 
-  ws.send(JSON.stringify({ type: "input", l, r, u, f, a: Number(lastAim.toFixed(2)) }));
+  send({ type: "input", l, r, u, d, f, a: Number(aim.toFixed(2)) });
 }, 33);
 
-function drawSoldier(x, y, name, isMe, aimAngle, styleIdx, scale = 1, jetOn = false) {
-  const skin = skins[styleIdx % skins.length];
-  const helmet = helmets[styleIdx % helmets.length];
-  const beard = beards[styleIdx % beards.length];
+// ---------- Drawing ----------
+function drawSoldier(x, y, name, isMe, aimAngle, s, scale, jetOn) {
+  const skin = SKINS[s.skin % SKINS.length];
+  const helmet = HELMETS[s.helmet % HELMETS.length];
+  const beard = BEARDS[s.beard % BEARDS.length];
   const facing = Math.cos(aimAngle) >= 0 ? 1 : -1;
 
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
-
   if (name) {
     ctx.fillStyle = isMe ? "#76ff03" : "#fff";
     ctx.font = "bold 11px Arial";
@@ -356,51 +406,41 @@ function drawSoldier(x, y, name, isMe, aimAngle, styleIdx, scale = 1, jetOn = fa
     ctx.fillStyle = "#ff9100";
     ctx.beginPath(); ctx.moveTo(-15, 16); ctx.lineTo(-11, 28); ctx.lineTo(-7, 16); ctx.fill();
   }
-
   ctx.fillStyle = "#3b4d2b";
   ctx.fillRect(-9, 14, 8, 12); ctx.strokeRect(-9, 14, 8, 12);
   ctx.fillRect(1, 14, 8, 12); ctx.strokeRect(1, 14, 8, 12);
   ctx.fillStyle = "#222"; ctx.fillRect(-10, 22, 10, 5); ctx.fillRect(1, 22, 10, 5);
-
   ctx.fillStyle = "#4f6838"; ctx.fillRect(-11, -10, 22, 25); ctx.strokeRect(-11, -10, 22, 25);
-  ctx.fillStyle = "#2d3b1e"; ctx.fillRect(-7, -4, 7, 6); ctx.fillRect(2, 4, 6, 7);
-
   ctx.fillStyle = skin; ctx.fillRect(-14, -32, 28, 25); ctx.strokeRect(-14, -32, 28, 25);
-
   if (beard === "full") { ctx.fillStyle = "#4e342e"; ctx.fillRect(-14, -18, 28, 11); ctx.strokeRect(-14, -18, 28, 11); }
-  else if (beard === "stubble") { ctx.fillStyle = "rgba(60, 40, 30, 0.35)"; ctx.fillRect(-12, -16, 24, 8); }
-
+  else if (beard === "stubble") { ctx.fillStyle = "rgba(60,40,30,.35)"; ctx.fillRect(-12, -16, 24, 8); }
   ctx.fillStyle = "#fff"; ctx.fillRect(-4, -15, 13, 5); ctx.strokeRect(-4, -15, 13, 5);
-  ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(0, -10); ctx.moveTo(4, -15); ctx.lineTo(4, -10); ctx.stroke();
-
   ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(2, -21, 4, 3.5, 0, 0, Math.PI * 2); ctx.ellipse(10, -21, 3.5, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(3, -21, 1.6, 0, Math.PI * 2); ctx.arc(11, -21, 1.6, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#3e2723";
-  ctx.beginPath(); ctx.moveTo(-2, -26); ctx.lineTo(7, -23); ctx.lineTo(7, -25); ctx.lineTo(-2, -28); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(14, -26); ctx.lineTo(7, -23); ctx.lineTo(7, -25); ctx.lineTo(14, -28); ctx.fill();
-
   if (helmet === "army") { ctx.fillStyle = "#3c5928"; ctx.beginPath(); ctx.arc(0, -25, 15.5, Math.PI, 0); ctx.lineTo(17, -23); ctx.lineTo(-16, -23); ctx.closePath(); ctx.fill(); ctx.stroke(); }
   else if (helmet === "beret") { ctx.fillStyle = "#2e7d32"; ctx.beginPath(); ctx.ellipse(-2, -31, 16, 6, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
   else if (helmet === "visor") { ctx.fillStyle = "#263238"; ctx.beginPath(); ctx.arc(0, -25, 15.5, Math.PI, 0); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#ffb300"; ctx.fillRect(0, -24, 14, 6); ctx.strokeRect(0, -24, 14, 6); }
   ctx.restore();
 
-  ctx.save(); ctx.translate(0, -4); ctx.rotate(aimAngle);
+  ctx.save();
+  ctx.translate(0, -4);
+  ctx.rotate(aimAngle);
   if (facing === -1) ctx.scale(1, -1);
   ctx.fillStyle = "#333"; ctx.strokeStyle = "#111"; ctx.lineWidth = 2.5;
   ctx.fillRect(4, -5, 32, 8); ctx.strokeRect(4, -5, 32, 8);
   ctx.fillStyle = "#111"; ctx.fillRect(36, -3, 4, 4);
-  ctx.fillStyle = "#263238"; ctx.beginPath(); ctx.arc(8, 2, 4.5, 0, Math.PI * 2); ctx.arc(18, 2, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.restore();
   ctx.restore();
 }
 
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const myStyle = style;
 
   if (srv.state !== "playing") {
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    skyGrad.addColorStop(0, "#cfd8c0"); skyGrad.addColorStop(1, "#8fa37e");
-    ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    g.addColorStop(0, "#cfd8c0"); g.addColorStop(1, "#8fa37e");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = "#758a65";
     const groundY = canvas.height - 150;
     for (let x = 0; x < canvas.width; x += 140) {
@@ -408,54 +448,44 @@ function draw() {
     }
     ctx.fillStyle = "#5c4d3c"; ctx.fillRect(0, groundY, canvas.width, 150);
     ctx.fillStyle = "#689f38"; ctx.fillRect(0, groundY, canvas.width, 16);
-    ctx.strokeStyle = "#111"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, groundY); ctx.lineTo(canvas.width, groundY); ctx.stroke();
-    drawSoldier(canvas.width / 2, groundY - 56, "", true, -0.15, myStyle.skinIdx + myStyle.helmetIdx + myStyle.beardIdx, 2.2, false);
+    drawSoldier(canvas.width / 2, groundY - 56, "", true, 0, myStyle, 2.2, false);
     return;
   }
 
   ctx.fillStyle = "#7b8c6f"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-  const me = (srv.pl || new Array()).find(p => p.i === srv.me);
+  const me = (srv.pl || []).find(p => p.i === srv.me);
   if (me) {
-    camera.x = Math.max(0, Math.min(WORLD_W - canvas.width, camera.x + (me.x + PW / 2 - canvas.width / 2 - camera.x) * 0.15));
-    camera.y = Math.max(0, Math.min(WORLD_H - canvas.height, camera.y + (me.y + PH / 2 - canvas.height / 2 - camera.y) * 0.15));
+    const tx = me.x + PW / 2 - canvas.width / 2;
+    const ty = me.y + PH / 2 - canvas.height / 2;
+    camera.x = Math.max(0, Math.min(WORLD_W - canvas.width, camera.x + (tx - camera.x) * 0.15));
+    camera.y = Math.max(0, Math.min(WORLD_H - canvas.height, camera.y + (ty - camera.y) * 0.15));
   }
 
   ctx.save();
   ctx.translate(-camera.x, -camera.y);
-
   ctx.strokeStyle = "#111"; ctx.lineWidth = 6; ctx.strokeRect(0, 0, WORLD_W, WORLD_H);
-  PLATS.forEach((p, idx) => {
-    ctx.fillStyle = idx === 0 ? "#5c4d3c" : "#6d5c46";
+  PLATS.forEach((p, i) => {
+    ctx.fillStyle = i === 0 ? "#5c4d3c" : "#6d5c46";
     ctx.fillRect(p.x, p.y, p.w, p.h);
     ctx.strokeStyle = "#111"; ctx.lineWidth = 3; ctx.strokeRect(p.x, p.y, p.w, p.h);
     ctx.fillStyle = "#689f38"; ctx.fillRect(p.x, p.y, p.w, 8);
   });
 
-  (srv.pl || new Array()).forEach(p => {
+  (srv.pl || []).forEach(p => {
     if (!p.a) return;
     const isMe = p.i === srv.me;
-    const style = isMe ? (myStyle.skinIdx + myStyle.helmetIdx + myStyle.beardIdx) : p.i;
-    drawSoldier(p.x + PW / 2, p.y + PH / 2, p.n, isMe, p.g, style, 0.9, p.f < 95);
+    const s = isMe ? myStyle : { skin: p.i, helmet: p.i + 1, beard: p.i + 2 };
+    drawSoldier(p.x + PW / 2, p.y + PH / 2, p.n, isMe, p.g, s, 0.9, p.f < 95);
   });
 
-  (srv.b || new Array()).forEach(b => {
+  (srv.b || []).forEach(b => {
     ctx.fillStyle = "#ffee58"; ctx.strokeStyle = "#111"; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(b[0], b[1], 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   });
-
   ctx.restore();
-
-  new Array(leftStick, rightStick).forEach(st => {
-    if (!st.active) return;
-    ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(st.startX, st.startY, 45, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.beginPath(); ctx.arc(st.startX + st.dx, st.startY + st.dy, 20, 0, Math.PI * 2); ctx.fill();
-  });
 }
 
-function loop() {
-  draw();
-  requestAnimationFrame(loop);
-}
+function loop() { draw(); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 </script>
 </body>
