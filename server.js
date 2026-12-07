@@ -33,7 +33,7 @@ const DB_ON = !!(DB_URL && DB_TOKEN);
 let dbOk = false;
 
 // ---------- Game rules ----------
-const MAX_PLAYERS = 8;
+const MAX_PLAYERS = 12;
 const MIN_PLAYERS = 2;
 const LOBBY_SECONDS = 20;
 const RESULT_SECONDS = 12;
